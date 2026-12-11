@@ -1,0 +1,23 @@
+/src-tauri/target
+/src-tauri/gen/schemas
+.DS_Store
+/dist
+
+# Private — real task data, backups and notes. Never published.
+/_store_dir/
+/BACKUP/
+/IMS_Todo_Notes_*.txt
+/todoBAKUP.json
+/docs/
+
+# Organisation-specific one-off migration (lifts tasks out of the old boards)
+/scripts/import-legacy.py
+
+# 2DO is released for macOS only; the Windows packaging stays local.
+/scripts/build-windows.sh
+/scripts/build-windows.ps1
+/scripts/windows/
+
+# The old hand-made zip installer, replaced by GitHub releases + Homebrew.
+/scripts/package-macos.sh
+/scripts/macos/

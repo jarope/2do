@@ -1,0 +1,17 @@
+{
+  "_note": [
+    "Progress for a new store: none, because there is nothing to have done yet.",
+    "Ticks and notes are keyed by task id and live here, separately from the",
+    "content in tasks.json — which is what lets the content be rewritten",
+    "without ever stranding the progress."
+  ],
+
+  "schema": 1,
+  "updated": "",
+  "tasks": {},
+  "view": {
+    "board": "first-board",
+    "collapsed": {},
+    "filter": "all"
+  }
+}

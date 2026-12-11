@@ -1,0 +1,51 @@
+[package]
+# The directory and the product are "2DO", but a Rust identifier can't start
+# with a digit — so the crate is `twodo` and main.rs calls `twodo_lib::run()`.
+name = "twodo"
+version = "0.12.0"
+description = "2DO — a programme and task tracker for macOS. Small, subject-contained boards on a real on-disk store."
+authors = ["Jason Peel"]
+license = "GPL-3.0-or-later"
+repository = "https://github.com/jarope/2do"
+edition = "2021"
+rust-version = "1.77"
+
+[lib]
+name = "twodo_lib"
+crate-type = ["staticlib", "cdylib", "rlib"]
+
+[build-dependencies]
+tauri-build = { version = "2", features = [] }
+
+[dependencies]
+tauri = { version = "2", features = [] }
+# Native folder picker, for choosing where the store lives.
+tauri-plugin-dialog = "2"
+# In-app updates from GitHub Releases. Each update is checked against the
+# public key in tauri.conf.json before it replaces anything.
+tauri-plugin-updater = "2"
+serde = { version = "1", features = ["derive"] }
+serde_json = "1"
+
+# Timestamps on every tick, note and backup. Hand-rolling civil-date maths for
+# an ISO-8601 stamp is the kind of code that quietly goes wrong at year end.
+chrono = { version = "0.4", default-features = false, features = ["std", "clock"] }
+
+# kill(pid, 0) — the liveness test behind stale-lock detection. A crash leaves
+# 2do.lock behind, and a lock must never wedge 2DO out of its own store.
+[target.'cfg(unix)'.dependencies]
+libc = "0.2"
+
+# The same liveness test on Windows, which has no signal 0: OpenProcess +
+# GetExitCodeProcess. Only these two features are pulled in.
+[target.'cfg(windows)'.dependencies]
+windows-sys = { version = "0.59", features = [
+  "Win32_Foundation",
+  "Win32_System_Threading",
+] }
+
+[profile.release]
+opt-level = 3
+lto = true
+codegen-units = 1
+strip = true

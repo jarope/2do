@@ -1,0 +1,37 @@
+{
+  "_note": [
+    "A NEW STORE — what 2DO lays down on a machine that has never run it.",
+    "",
+    "This ships inside the binary and must stay free of anyone's real content:",
+    "it is written to every fresh install, so whatever is here is what a",
+    "colleague sees the first time they open the app. One empty board, nothing",
+    "else.",
+    "",
+    "Not to be confused with _templates/tasks.json, which is the skeleton a",
+    "NEW PROJECT is built from, and which lives in the store where it can be",
+    "edited. Keys starting with _ are ignored by the app."
+  ],
+
+  "schema": 2,
+  "generated": "",
+  "source": "a new store",
+  "boards": [
+    {
+      "id": "first-board",
+      "no": "1",
+      "title": "First board",
+      "desc": "A board is one subject. Rename it with the ✎ beside the title, and add as many as you need.",
+      "order": 0,
+      "archived": false,
+      "sections": [
+        {
+          "id": "first-board-main",
+          "title": "",
+          "order": 0,
+          "archived": false,
+          "tasks": []
+        }
+      ]
+    }
+  ]
+}

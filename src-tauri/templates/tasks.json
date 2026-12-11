@@ -1,0 +1,82 @@
+{
+  "_note": [
+    "TEMPLATE — a project's content file.",
+    "",
+    "2DO creates every new project from this file, so whatever you put here is",
+    "what a new project starts as. Edit it freely; delete it and 2DO writes the",
+    "built-in one back on next launch.",
+    "",
+    "Keys starting with _ are ignored by the app and are dropped the first time",
+    "it rewrites the file. They exist so this template can explain itself.",
+    "",
+    "To build a project by hand instead: create <store>/projects/<id>/ holding",
+    "tasks.json and state.json, then add a matching entry to <store>/index.json",
+    "(see _index_entry below). The folder name and the entry's id must match.",
+    "",
+    "Ids must be unique across the WHOLE store, not just this project — they are",
+    "what ticks, notes and 2do://task/<id> links resolve against. When 2DO makes",
+    "a project from this template it re-mints every id automatically, so the",
+    "placeholders below are safe to leave as they are."
+  ],
+
+  "_index_entry": {
+    "_note": "Add one of these to the \"projects\" array in <store>/index.json.",
+    "id": "my-project",
+    "title": "My Project",
+    "desc": "One line on what this project is for.",
+    "order": 0,
+    "archived": false
+  },
+
+  "_example_task": {
+    "_note": "Every field a task can carry. Drop copies into a section's \"tasks\".",
+    "id": "unique-stable-id",
+    "no": null,
+    "title": "What needs doing",
+    "detail": "Longer prose. Plain text — line breaks are preserved, Markdown is not rendered.",
+    "status": "ready",
+    "std": [
+      { "scheme": "9001", "clause": "Cl.7.5.3" },
+      { "scheme": "27001", "clause": "A.5.14" },
+      { "scheme": "other", "clause": "Any label you like" }
+    ],
+    "links": [
+      { "kind": "doc", "label": "A document", "url": "file:///path/to/file.md" },
+      { "kind": "chat", "label": "A conversation", "url": "https://example.com" },
+      { "kind": "task", "label": "Another task, anywhere", "url": "2do://task/some-task-id" }
+    ],
+    "order": 0,
+    "archived": false
+  },
+
+  "_field_notes": {
+    "no": "Board: display prefix — \"1\" makes its tasks read 1.1, 1.2. Task: null means derive it.",
+    "status": "Exactly ready | progress | blocked. Anything else renders with no pill.",
+    "order": "Bookkeeping only. Array position is what actually governs display order.",
+    "archived": "true hides it. Nothing is ever deleted.",
+    "section title": "Empty string renders the section flat, with no header or collapse control."
+  },
+
+  "schema": 2,
+  "generated": "",
+  "source": "created from _templates/tasks.json",
+  "boards": [
+    {
+      "id": "board-1",
+      "no": "1",
+      "title": "First board",
+      "desc": "",
+      "order": 0,
+      "archived": false,
+      "sections": [
+        {
+          "id": "board-1-main",
+          "title": "",
+          "order": 0,
+          "archived": false,
+          "tasks": []
+        }
+      ]
+    }
+  ]
+}

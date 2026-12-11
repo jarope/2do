@@ -1,0 +1,3281 @@
+<!doctype html>
+<html lang="en" data-theme="dark">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>2DO</title>
+    <style>
+      /* Theme — ported from Fascia (Console 2A), shared with Fathom and Aloft.
+       * Dark default; [data-theme="light"] swaps the palette. Space Grotesk (UI)
+       * + IBM Plex Mono (numbers/ids).
+       *
+       * 2DO adds four semantic tokens the siblings don't need — the ISO-clause
+       * chips and the status pills. They're desaturated to sit inside Fascia's
+       * olive/amber world rather than shouting like the old PU coral. */
+      /* Every family the font picker offers, in one request. Anything not
+       * listed here still works if it is installed locally — the picker's
+       * stacks all end in a system fallback. */
+      @import url("https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@400;500;600;700&family=IBM+Plex+Mono:wght@400;500;600&family=Poppins:wght@300;400;500;600;700&family=Inter:wght@400;500;600;700&family=Nunito:wght@400;600;700&family=IBM+Plex+Sans:wght@400;500;600;700&family=Fira+Code:wght@400;500;600&family=JetBrains+Mono:wght@400;500;600&display=swap");
+
+      /* Fonts are tokens like everything else, so a theme file can carry its
+       * own typography and Preferences can override it. --font-display is the
+       * logo, board titles and modal headings; --font-ui is everything else;
+       * --font-mono is ids, numbers and paths. */
+      :root {
+        --font-display: "Space Grotesk", "Helvetica Neue", sans-serif;
+        --font-ui: "Space Grotesk", "Helvetica Neue", sans-serif;
+        --font-mono: "IBM Plex Mono", ui-monospace, monospace;
+      }
+
+      :root {
+        color-scheme: dark;
+        --panel-1: #1c1e18; --panel-2: #141610;
+        --surf-1: #24261f; --surf-2: #1a1c16;
+        --ink: #e9eae1; --ink-2: #a7a99b; --ink-3: #75776a;
+        --hair: rgba(255, 255, 255, 0.07); --edge: rgba(255, 255, 255, 0.05);
+        --accent: #dd8843; --accent-2: #e4a35a; --live: #e4a35a; --warn: #d85f37;
+        --seg-track: #22241d; --seg-ink: #8b8d80;
+        --seg-active-1: #cb7d3a; --seg-active-2: #a05a20;
+        --field-bg: linear-gradient(#0e100b, #070805); --field-ink: #eef0e0;
+        --field-label: #5f6550; --field-edge: rgba(255, 255, 255, 0.05);
+        --card-shadow: 0 10px 24px -12px rgba(0, 0, 0, 0.55);
+        --sink-shadow: inset 0 1px 3px rgba(0, 0, 0, 0.45);
+        --field-shadow: inset 0 2px 8px rgba(0, 0, 0, 0.6);
+        --row-hover: rgba(221, 136, 67, 0.08);
+        --row-sel: rgba(221, 136, 67, 0.20);
+        --list-bg: linear-gradient(#0e100b, #070805);
+        --drop: rgba(221, 136, 67, 0.16);
+        /* Semantic — clause chips and status pills. */
+        --ok: #7fc79b; --ok-bg: rgba(127, 199, 155, 0.09); --ok-edge: rgba(127, 199, 155, 0.42);
+        --info: #7aa7c7; --info-bg: rgba(122, 167, 199, 0.09); --info-edge: rgba(122, 167, 199, 0.42);
+        --amber: #e4a35a; --amber-bg: rgba(228, 163, 90, 0.09); --amber-edge: rgba(228, 163, 90, 0.40);
+        --stop-bg: rgba(216, 95, 55, 0.10); --stop-edge: rgba(216, 95, 55, 0.45);
+      }
+      :root[data-theme="light"] {
+        color-scheme: light;
+        --panel-1: #f8fafd; --panel-2: #ebeef4;
+        --surf-1: #fdfdff; --surf-2: #f0f3f8;
+        --ink: #2b3240; --ink-2: #5a6272; --ink-3: #8a93a3;
+        --hair: rgba(160, 172, 196, 0.4); --edge: rgba(255, 255, 255, 0.55);
+        --accent: #c06f2b; --accent-2: #cc8a3e; --live: #cc8a3e; --warn: #c2542c;
+        --seg-track: #e4e8ef; --seg-ink: #7a8290;
+        --seg-active-1: #c47733; --seg-active-2: #9a531c;
+        --field-bg: linear-gradient(#161b28, #0d101a); --field-ink: #f0f2ff;
+        --field-label: #5d6a86; --field-edge: rgba(255, 255, 255, 0.08);
+        --card-shadow: 0 12px 26px -14px rgba(20, 26, 40, 0.35);
+        --sink-shadow: inset 0 1px 3px rgba(120, 130, 150, 0.28);
+        --field-shadow: inset 0 2px 8px rgba(0, 0, 0, 0.5);
+        --row-hover: rgba(192, 111, 43, 0.09);
+        --row-sel: rgba(192, 111, 43, 0.20);
+        --list-bg: linear-gradient(#eef1f6, #e5e9f0);
+        --drop: rgba(192, 111, 43, 0.16);
+        --ok: #3f8a5f; --ok-bg: rgba(63, 138, 95, 0.08); --ok-edge: rgba(63, 138, 95, 0.42);
+        --info: #3d6f96; --info-bg: rgba(61, 111, 150, 0.08); --info-edge: rgba(61, 111, 150, 0.42);
+        --amber: #b8791f; --amber-bg: rgba(184, 121, 31, 0.09); --amber-edge: rgba(184, 121, 31, 0.40);
+        --stop-bg: rgba(194, 84, 44, 0.09); --stop-edge: rgba(194, 84, 44, 0.45);
+      }
+
+      @keyframes livepulse { 0%,100% { opacity: 0.55; } 50% { opacity: 1; } }
+      @keyframes spin { to { transform: rotate(360deg); } }
+
+      * { box-sizing: border-box; margin: 0; padding: 0; }
+      html, body { height: 100%; }
+      body {
+        background: var(--panel-2); color: var(--ink);
+        font-family: var(--font-ui);
+        -webkit-user-select: none; user-select: none; padding: 12px; display: flex;
+      }
+      .mono { font-family: var(--font-mono); font-variant-numeric: tabular-nums; }
+
+      .panel {
+        flex: 1; min-height: 0; display: flex; flex-direction: column;
+        border-radius: 20px; background: linear-gradient(158deg, var(--panel-1), var(--panel-2));
+        box-shadow: 0 40px 90px -30px rgba(20, 26, 40, 0.5);
+        border: 1px solid var(--edge); overflow: hidden;
+      }
+
+      /* Header */
+      .header {
+        display: flex; align-items: center; justify-content: space-between;
+        padding: 12px 18px; border-bottom: 1px solid var(--hair);
+      }
+      .brand { display: flex; align-items: baseline; gap: 11px; }
+      .brand-row { display: flex; align-items: center; gap: 9px; }
+      .live-dot { width: 8px; height: 8px; border-radius: 50%; background: var(--live); box-shadow: 0 0 9px var(--live); animation: livepulse 3.4s ease-in-out infinite; }
+      .logo { font-family: var(--font-display); font-weight: 700; font-size: 22px; letter-spacing: 0.16em; }
+      .subtitle { font-size: 12.5px; color: var(--ink-3); }
+      .header-right { display: flex; align-items: center; gap: 9px; }
+      .rbtn {
+        width: 30px; height: 30px; border-radius: 50%; border: 1px solid var(--hair);
+        background: linear-gradient(150deg, var(--surf-1), var(--surf-2));
+        color: var(--ink-2); cursor: pointer; font-size: 15px; flex: none;
+        display: flex; align-items: center; justify-content: center;
+      }
+      .rbtn:hover:not(:disabled) { color: var(--ink); border-color: var(--accent); }
+      .rbtn:disabled { opacity: 0.4; cursor: default; }
+      .rbtn.on { color: var(--on-accent, #fff); background: linear-gradient(180deg, var(--seg-active-1), var(--seg-active-2)); border-color: transparent; }
+
+      /* Body split: board rail + main */
+      .body { flex: 1; min-height: 0; display: flex; }
+      .sidebar {
+        width: 252px; flex: none; display: flex; flex-direction: column; min-height: 0;
+        border-right: 1px solid var(--hair); padding: 12px 10px 0;
+      }
+      .sb-head { display: flex; align-items: center; gap: 6px; padding: 4px 4px 8px; }
+      .sb-sub { display: flex; align-items: center; gap: 6px; padding: 2px 8px 6px; }
+      .sb-title { font-size: 10px; letter-spacing: 0.16em; text-transform: uppercase; color: var(--ink-3); font-weight: 600; }
+      .sb-tot { margin-left: auto; font-family: var(--font-mono); font-size: 10.5px; color: var(--ink-3); }
+
+      /* Project switcher — the level above boards */
+      .projbtn {
+        flex: 1; min-width: 0; display: flex; align-items: center; gap: 8px; cursor: pointer;
+        background: linear-gradient(150deg, var(--surf-1), var(--surf-2));
+        border: 1px solid var(--hair); border-radius: 10px; padding: 9px 11px;
+        color: var(--ink); font-family: inherit; text-align: left;
+      }
+      .projbtn:hover { border-color: var(--accent); }
+      .projbtn .pglyph { font-size: 13px; flex: none; opacity: .85; }
+      .pname { flex: 1; min-width: 0; font-size: 13px; font-weight: 700; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+      .pchev { color: var(--ink-3); font-size: 10px; flex: none; }
+
+      .pdrop {
+        position: fixed; z-index: 260; min-width: 268px; max-width: 340px; max-height: 70vh; overflow-y: auto;
+        background: linear-gradient(158deg, var(--surf-1), var(--surf-2)); border: 1px solid var(--hair);
+        border-radius: 12px; box-shadow: 0 24px 56px -16px rgba(0, 0, 0, 0.6); padding: 6px; display: none;
+      }
+      .pdrop.show { display: block; }
+      .pitem { display: block; width: 100%; text-align: left; background: none; border: 1px solid transparent; border-radius: 8px; padding: 8px 10px; cursor: pointer; color: var(--ink); font-family: inherit; }
+      .pitem:hover { background: var(--row-hover); }
+      .pitem.on { border-color: var(--accent); background: var(--row-sel); }
+      .pitem.arch { opacity: .55; }
+      .pitem-top { display: flex; align-items: baseline; gap: 8px; }
+      .pitem-name { flex: 1; min-width: 0; font-size: 12.5px; font-weight: 600; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+      .pitem-num { font-family: var(--font-mono); font-size: 10.5px; color: var(--ink-3); flex: none; }
+      .pitem-bar { height: 4px; border-radius: 3px; background: var(--seg-track); margin-top: 6px; overflow: hidden; }
+      .pitem-bar > i { display: block; height: 100%; background: linear-gradient(90deg, var(--seg-active-2), var(--seg-active-1)); }
+      .pdrop-sep { height: 1px; margin: 6px 8px; background: var(--hair); }
+      .pdrop-act { display: flex; align-items: center; gap: 8px; width: 100%; background: none; border: none; border-radius: 8px; padding: 8px 10px; cursor: pointer; color: var(--ink-2); font-family: inherit; font-size: 12.5px; text-align: left; }
+      .pdrop-act:hover { background: var(--row-hover); color: var(--ink); }
+      .pdrop-lbl { font-size: 9.5px; letter-spacing: .16em; text-transform: uppercase; color: var(--ink-3); font-weight: 600; padding: 6px 10px 4px; }
+      .sb-scroll { flex: 1; min-height: 0; overflow-y: auto; }
+      .sb-foot { padding: 8px 4px 10px; border-top: 1px solid var(--hair); display: flex; gap: 6px; align-items: center; }
+      .src {
+        display: block; width: 100%; text-align: left; cursor: pointer;
+        border: 1px solid transparent; border-radius: 10px; padding: 9px 10px; margin-bottom: 4px;
+        background: transparent; color: var(--ink); font-family: inherit;
+      }
+      .src:hover { background: var(--row-hover); }
+      .src.active { background: linear-gradient(150deg, var(--surf-1), var(--surf-2)); border-color: var(--accent); }
+      .src.archived { opacity: 0.5; }
+      .src.dragging { opacity: 0.4; }
+      .src.drop-before { box-shadow: inset 0 2px 0 var(--accent); }
+      .src-top { display: flex; align-items: baseline; gap: 8px; }
+      .src-no { font-family: var(--font-mono); font-size: 10.5px; font-weight: 600; color: var(--accent-2); flex: none; min-width: 14px; }
+      .src-name { font-size: 13px; font-weight: 600; line-height: 1.35; overflow: hidden; display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; }
+      .src-cap { font-family: var(--font-mono); font-size: 10.5px; color: var(--ink-3); margin-top: 6px; display: flex; justify-content: space-between; }
+      .sb-mini { height: 5px; border-radius: 3px; background: var(--seg-track); margin-top: 5px; overflow: hidden; }
+      .sb-mini > i { display: block; height: 100%; border-radius: 3px; background: linear-gradient(90deg, var(--seg-active-2), var(--seg-active-1)); transition: width .3s; }
+      .sb-empty { color: var(--ink-3); font-size: 12px; padding: 8px; }
+
+      /* Main */
+      .main { flex: 1; min-width: 0; display: flex; flex-direction: column; min-height: 0; }
+
+      /* KPI cards — Aloft's capacity cards, four across */
+      .cards { display: grid; grid-template-columns: repeat(4, 1fr); gap: 12px; padding: 14px 16px 0; }
+      .card {
+        min-width: 0; border-radius: 14px; padding: 12px 14px; position: relative;
+        background: linear-gradient(158deg, var(--surf-1), var(--surf-2));
+        border: 1px solid var(--hair); box-shadow: var(--card-shadow);
+      }
+      .card .lbl { font-size: 10px; letter-spacing: 0.15em; text-transform: uppercase; color: var(--ink-3); font-weight: 600; }
+      .card .val { font-family: var(--font-mono); font-variant-numeric: tabular-nums; font-size: 25px; font-weight: 600; color: var(--ink); margin-top: 5px; line-height: 1; }
+      .card.done .val { color: var(--ok); }
+      .card.blocked .val { color: var(--warn); }
+      /* Each card is also the filter for the number it shows. Clicking the
+       * active one drops back to All, so a card is never a one-way door. */
+      .card[data-filter] { cursor: pointer; }
+      .card[data-filter]:hover { border-color: var(--accent); }
+      .card[data-filter].on { border-color: var(--accent); box-shadow: var(--card-shadow), inset 0 0 0 1px var(--accent); }
+      .card[data-filter].on .lbl { color: var(--accent-2); }
+      .card .cue { position: absolute; top: 11px; right: 12px; font-size: 9px; letter-spacing: .12em; text-transform: uppercase; color: var(--ink-3); opacity: 0; font-weight: 600; }
+      .card[data-filter]:hover .cue { opacity: 1; }
+      .card[data-filter].on .cue { opacity: 1; color: var(--accent-2); }
+
+      .volbar-wrap { padding: 12px 16px 0; }
+      .volbar { height: 9px; border-radius: 5px; background: var(--seg-track); overflow: hidden; box-shadow: var(--sink-shadow); }
+      .volbar > i { display: block; height: 100%; background: linear-gradient(90deg, var(--seg-active-2), var(--seg-active-1)); width: 0; transition: width .3s; }
+
+      /* Board heading */
+      .bhead { padding: 14px 16px 0; display: flex; align-items: flex-start; gap: 10px; }
+      .bhead-txt { flex: 1; min-width: 0; }
+      .bhead h1 { font-family: var(--font-display); font-size: 18px; font-weight: 700; color: var(--ink); letter-spacing: -0.2px; display: flex; align-items: baseline; gap: 9px; }
+      .bhead h1 .no { font-family: var(--font-mono); font-size: 13px; color: var(--accent-2); font-weight: 600; }
+      .bhead .desc { font-size: 12.5px; color: var(--ink-3); margin-top: 5px; line-height: 1.55; }
+      .bhead .arch-flag { font-size: 10px; text-transform: uppercase; letter-spacing: .14em; color: var(--warn); border: 1px solid var(--stop-edge); background: var(--stop-bg); border-radius: 4px; padding: .1rem .4rem; }
+
+      /* Toolbar */
+      .toolbar { display: flex; flex-wrap: wrap; gap: 7px; align-items: center; padding: 12px 16px 10px; }
+      .tbtn {
+        background: linear-gradient(150deg, var(--surf-1), var(--surf-2)); border: 1px solid var(--hair);
+        color: var(--ink-2); font-family: inherit; font-size: 12px; font-weight: 500;
+        padding: 6px 11px; border-radius: 8px; cursor: pointer;
+      }
+      .tbtn:hover { border-color: var(--accent); color: var(--ink); }
+      .tbtn.active { border-color: var(--accent); color: var(--accent-2); }
+      .tbtn:disabled { opacity: 0.35; cursor: default; border-color: var(--hair); color: var(--ink-3); }
+      .tbtn.primary { color: var(--ink); }
+      .toolbar .spacer { flex: 1; }
+      .savenote { font-family: var(--font-mono); font-size: 10.5px; color: var(--ink-3); }
+      .savenote.warn { color: var(--warn); }
+
+      /* Board scroll area */
+      .board {
+        flex: 1; min-height: 0; overflow-y: auto; margin: 0 12px 12px; padding: 4px 4px 16px;
+        border-radius: 12px; border: 1px solid var(--hair); background: var(--list-bg); box-shadow: var(--sink-shadow);
+      }
+
+      /* Section */
+      .section { margin: 10px 10px 18px; }
+      .section > h2 {
+        font-size: 13px; font-weight: 700; color: var(--ink); border-bottom: 1px solid var(--accent);
+        padding-bottom: 6px; margin-bottom: 4px; display: flex; align-items: center; gap: 9px; cursor: pointer;
+      }
+      .section > h2 .count { font-family: var(--font-mono); font-size: 10.5px; font-weight: 500; color: var(--ink-3); background: var(--surf-2); border: 1px solid var(--hair); border-radius: 20px; padding: 1px 8px; }
+      .section > h2 .chev { margin-left: auto; color: var(--ink-3); font-size: 11px; transition: transform .2s; }
+      .section.collapsed .chev { transform: rotate(-90deg); }
+      .section.collapsed .tasks { display: none; }
+      .section > h2 .secbtn { opacity: 0; color: var(--ink-3); font-size: 11px; background: none; border: none; cursor: pointer; font-family: inherit; padding: 0 2px; }
+      .section > h2:hover .secbtn { opacity: 1; }
+      .section > h2 .secbtn:hover { color: var(--accent-2); }
+      .tasks { padding-top: 6px; min-height: 8px; }
+      .tasks.drop-target { background: var(--drop); border-radius: 8px; }
+
+      /* Task */
+      .task {
+        background: linear-gradient(158deg, var(--surf-1), var(--surf-2)); border: 1px solid var(--hair);
+        border-radius: 9px; margin: 6px 0; padding: 10px 12px;
+      }
+      .task:hover { border-color: var(--accent); }
+      .task.done { opacity: 0.55; }
+      .task.done .title-txt { text-decoration: line-through; color: var(--ink-2); }
+      .task.archived { opacity: 0.45; border-style: dashed; }
+      .task.dragging { opacity: 0.4; }
+      .task.drop-before { box-shadow: inset 0 2px 0 var(--accent); }
+      .task.flash { border-color: var(--accent); box-shadow: 0 0 0 2px var(--row-sel); }
+      .task-head { display: flex; gap: 10px; align-items: flex-start; }
+      .cbwrap { padding-top: 2px; flex: none; }
+      input[type="checkbox"] {
+        appearance: none; -webkit-appearance: none; width: 19px; height: 19px;
+        border: 2px solid var(--seg-ink); border-radius: 5px; background: var(--surf-2);
+        cursor: pointer; position: relative; flex-shrink: 0;
+      }
+      input[type="checkbox"]:hover { border-color: var(--accent); }
+      input[type="checkbox"]:checked { background: var(--accent); border-color: var(--accent); }
+      input[type="checkbox"]:checked::after { content: "✓"; color: var(--on-accent, #fff); position: absolute; top: -2px; left: 2px; font-size: 14px; font-weight: 700; }
+      .task-body { flex: 1; min-width: 0; }
+      .title { font-size: 13.5px; font-weight: 600; color: var(--ink); line-height: 1.45; display: flex; flex-wrap: wrap; align-items: center; gap: 7px; }
+      .itemno { font-family: var(--font-mono); font-weight: 600; font-size: 10.5px; color: var(--accent-2); background: var(--amber-bg); border: 1px solid var(--amber-edge); border-radius: 4px; padding: 1px 6px; flex: none; }
+      .title-txt { min-width: 0; }
+      .task-acts { margin-left: auto; display: flex; gap: 3px; opacity: 0; flex: none; }
+      .task:hover .task-acts { opacity: 1; }
+      .iact { background: none; border: none; color: var(--ink-3); cursor: pointer; font-size: 12px; padding: 1px 4px; border-radius: 5px; font-family: inherit; }
+      .iact:hover { color: var(--accent-2); background: var(--row-hover); }
+      .iact.grip { cursor: grab; }
+
+      /* Folded task — the headline only, so a whole board can be scanned at a
+       * glance. The chevron appears only on tasks that have something to fold
+       * away: a disclosure control that does nothing is worse than none. */
+      .task.folded { padding: 6px 12px; margin: 3px 0; }
+      .task.folded .clauses,
+      .task.folded .detail,
+      .task.folded .links,
+      .task.folded .notes-toggle,
+      .task.folded textarea.note { display: none; }
+      /* One line, clipped — the point of a headline. The full title is on the
+       * element's tooltip, and a click away. */
+      .task.folded .title { flex-wrap: nowrap; }
+      .task.folded .title-txt { white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+      .tchev { color: var(--ink-3); font-size: 10px; flex: none; transition: transform .18s; cursor: pointer; }
+      .tchev:hover { color: var(--accent-2); }
+      .task.folded .tchev { transform: rotate(-90deg); }
+      .task.foldable .title-txt { cursor: pointer; }
+      /* What is tucked away, named on hover rather than spelled out in the row. */
+      .tmore {
+        font-family: var(--font-mono); font-size: 10px; color: var(--ink-3);
+        border: 1px solid var(--hair); border-radius: 4px; padding: 0 5px; flex: none; cursor: pointer;
+      }
+      .tmore:hover { color: var(--accent-2); border-color: var(--amber-edge); }
+
+      .clauses { margin: 6px 0 0; display: flex; flex-wrap: wrap; gap: 5px; }
+      .chip { font-size: 10px; letter-spacing: .3px; padding: 2px 7px; border-radius: 4px; border: 1px solid; font-weight: 500; }
+      .c-9001 { color: var(--ok); border-color: var(--ok-edge); background: var(--ok-bg); }
+      .c-27001 { color: var(--info); border-color: var(--info-edge); background: var(--info-bg); }
+      .c-other { color: var(--amber); border-color: var(--amber-edge); background: var(--amber-bg); }
+
+      .pill { font-size: 9.5px; text-transform: uppercase; letter-spacing: .5px; padding: 2px 7px; border-radius: 4px; border: 1px solid; font-weight: 600; flex: none; }
+      .st-blocked { color: var(--warn); border-color: var(--stop-edge); background: var(--stop-bg); }
+      .st-progress { color: var(--amber); border-color: var(--amber-edge); background: var(--amber-bg); }
+      .st-ready { color: var(--ok); border-color: var(--ok-edge); background: var(--ok-bg); }
+
+      .detail { color: var(--ink-2); font-size: 12.5px; margin: 7px 0 0; line-height: 1.6; white-space: pre-wrap; }
+      .links { display: flex; flex-wrap: wrap; gap: 6px; margin: 8px 0 0; }
+      .links a {
+        font-size: 11.5px; text-decoration: none; color: var(--info); border: 1px solid var(--hair);
+        border-radius: 6px; padding: 3px 8px; cursor: pointer; display: inline-flex; align-items: center; gap: 5px;
+      }
+      .links a:hover { border-color: var(--info); background: var(--info-bg); }
+      .links a.doc { color: var(--ok); } .links a.doc:hover { border-color: var(--ok-edge); background: var(--ok-bg); }
+      .links a.task { color: var(--accent-2); } .links a.task:hover { border-color: var(--amber-edge); background: var(--amber-bg); }
+
+      .notes-toggle { background: none; border: none; color: var(--ink-3); font-size: 11.5px; cursor: pointer; padding: 4px 0 0; font-family: inherit; }
+      .notes-toggle:hover { color: var(--accent-2); }
+      .has-note .notes-toggle { color: var(--ok); }
+      textarea.note {
+        width: 100%; margin-top: 6px; background: var(--field-bg); border: 1px solid var(--field-edge);
+        border-left: 2px solid var(--accent); border-radius: 0 7px 7px 0; color: var(--field-ink);
+        font-family: var(--font-ui); font-size: 12.5px; padding: 8px 10px; resize: vertical;
+        min-height: 62px; line-height: 1.55; box-shadow: var(--field-shadow);
+        -webkit-user-select: text; user-select: text; outline: none;
+      }
+      textarea.note:focus { border-color: var(--accent); }
+      textarea.note.hidden { display: none; }
+
+      /* Due-date pill on a task row. Quiet until it matters: amber inside a
+       * week, red once past and still open, struck through once done. */
+      .due { font-family: var(--font-mono); font-size: 10px; padding: 1px 6px; border-radius: 4px; border: 1px solid var(--hair); color: var(--ink-3); flex: none; cursor: pointer; white-space: nowrap; }
+      .due:hover { border-color: var(--accent); color: var(--accent-2); }
+      .due.soon { color: var(--amber); border-color: var(--amber-edge); background: var(--amber-bg); }
+      .due.today, .due.overdue { color: var(--warn); border-color: var(--stop-edge); background: var(--stop-bg); font-weight: 600; }
+      .task.done .due { color: var(--ink-3); border-color: var(--hair); background: none; font-weight: 400; text-decoration: line-through; }
+
+      /* Calendar entry at the top of the rail */
+      .sb-cal { padding: 0 4px 6px; border-bottom: 1px solid var(--hair); margin-bottom: 6px; }
+      .src.calsrc .src-no { font-family: inherit; }
+      .src-cap .warnc { color: var(--warn); font-weight: 600; }
+
+      /* Calendar view — replaces the board area; the rail stays put. */
+      .main.cal-mode .cards, .main.cal-mode .volbar-wrap, .main.cal-mode .bhead,
+      .main.cal-mode .toolbar, .main.cal-mode #board { display: none; }
+      .calview { display: none; flex: 1; min-height: 0; flex-direction: column; }
+      .main.cal-mode .calview { display: flex; }
+      .cal-head { display: flex; align-items: center; gap: 8px; padding: 14px 16px 10px; flex-wrap: wrap; }
+      .cal-head h1 { font-family: var(--font-display); font-size: 18px; font-weight: 700; color: var(--ink); min-width: 170px; }
+      .cal-head .spacer { flex: 1; }
+      .cal-legend { display: flex; gap: 10px; font-size: 11px; color: var(--ink-3); align-items: center; }
+      .cal-legend i { display: inline-block; width: 9px; height: 9px; border-radius: 2px; margin-right: 4px; vertical-align: -1px; }
+      .cal-body { flex: 1; min-height: 0; display: flex; gap: 12px; margin: 0 12px 12px; }
+      .cal-grid {
+        flex: 1; min-width: 0; display: grid; grid-template-columns: repeat(7, minmax(0, 1fr)); grid-template-rows: auto;
+        grid-auto-rows: minmax(0, 1fr); border-radius: 12px; border: 1px solid var(--hair); background: var(--list-bg);
+        box-shadow: var(--sink-shadow); overflow: hidden;
+      }
+      .cal-dow { font-size: 10px; letter-spacing: .15em; text-transform: uppercase; color: var(--ink-3); font-weight: 600; padding: 7px 8px; border-bottom: 1px solid var(--hair); }
+      .cday { min-width: 0; min-height: 0; padding: 4px 5px; border-right: 1px solid var(--hair); border-bottom: 1px solid var(--hair); display: flex; flex-direction: column; gap: 2px; overflow: hidden; cursor: pointer; position: relative; }
+      .cday:nth-child(7n) { border-right: none; }
+      .cday:hover { background: var(--row-hover); }
+      .cday.flashday { box-shadow: inset 0 0 0 2px var(--accent); }
+      .cday.other { opacity: .45; }
+      .cday.wkend { background: var(--surf-2); }
+      .cday .dnum { font-family: var(--font-mono); font-size: 11px; color: var(--ink-3); display: flex; align-items: center; gap: 4px; }
+      .cday .dnum .add { margin-left: auto; opacity: 0; color: var(--accent-2); font-size: 12px; }
+      .cday:hover .dnum .add { opacity: 1; }
+      .cday.today .dnum b { color: var(--on-accent, #fff); background: var(--accent); border-radius: 10px; padding: 0 6px; font-weight: 600; }
+      .cit {
+        font-size: 11px; line-height: 1.35; padding: 1px 5px; border-radius: 4px; border: 1px solid var(--hair);
+        white-space: nowrap; overflow: hidden; text-overflow: ellipsis; color: var(--ink); background: var(--surf-1); flex: none;
+      }
+      .cit:hover { border-color: var(--accent); }
+      .cit.task { border-left: 3px solid var(--accent); }
+      .cit.event { border-left: 3px solid var(--info); color: var(--info); background: var(--info-bg); }
+      .cit.blocked { border-left-color: var(--amber); }
+      .cit.overdue { border-left-color: var(--warn); color: var(--warn); background: var(--stop-bg); }
+      .cit.done { opacity: .55; text-decoration: line-through; border-left-color: var(--ok); }
+      .cit.archived { border-style: dashed; opacity: .5; }
+      .cmore { font-size: 10.5px; color: var(--ink-3); padding: 0 4px; flex: none; }
+      .cmore:hover { color: var(--accent-2); }
+      .cal-side {
+        width: 270px; flex: none; overflow-y: auto; border-radius: 12px; border: 1px solid var(--hair);
+        background: var(--list-bg); box-shadow: var(--sink-shadow); padding: 10px 12px;
+      }
+      .cal-side h2 { font-size: 10px; letter-spacing: .15em; text-transform: uppercase; color: var(--ink-3); font-weight: 600; margin: 8px 0 6px; }
+      .cal-side h2.bad { color: var(--warn); }
+      .agrow { display: flex; gap: 8px; align-items: baseline; padding: 5px 4px; border-radius: 6px; cursor: pointer; font-size: 12px; color: var(--ink); }
+      .agrow:hover { background: var(--row-hover); }
+      .agrow .ad { font-family: var(--font-mono); font-size: 10.5px; color: var(--ink-3); flex: none; width: 52px; }
+      .agrow .at { min-width: 0; flex: 1; line-height: 1.4; }
+      .agrow .ab { display: block; font-size: 10.5px; color: var(--ink-3); }
+      .agrow.overdue .ad { color: var(--warn); font-weight: 600; }
+      .agrow.event .at { color: var(--info); }
+      .cal-empty { font-size: 12px; color: var(--ink-3); padding: 4px; }
+      .daterow { display: flex; gap: 8px; align-items: center; }
+      .fld input[type="date"] {
+        background: var(--field-bg); border: 1px solid var(--field-edge); border-radius: 8px; color: var(--field-ink);
+        font-family: var(--font-ui); font-size: 13px; padding: 7px 10px; box-shadow: var(--field-shadow); outline: none;
+        color-scheme: light dark;
+      }
+      .fld input[type="date"]:focus { border-color: var(--accent); }
+
+      .empty-state { display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 8px; min-height: 220px; color: var(--ink-3); text-align: center; padding: 24px; }
+      .empty-state .big { font-size: 34px; opacity: 0.5; }
+      .empty-state .msg { font-size: 13.5px; }
+
+      /* Footer strip: where the store lives */
+      .footstrip { display: flex; align-items: center; gap: 8px; padding: 0 18px 10px; font-family: var(--font-mono); font-size: 10.5px; color: var(--ink-3); }
+      .footstrip a { color: var(--ink-3); cursor: pointer; text-decoration: none; border-bottom: 1px dotted var(--hair); flex: none; }
+      .footstrip a:hover { color: var(--accent-2); }
+      .footstrip .grow { flex: 1; }
+      .footstrip #storePath { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; direction: rtl; text-align: left; }
+      .storelbl { flex: none; text-transform: uppercase; letter-spacing: .12em; font-size: 9px; font-weight: 600; padding: 1px 5px; border-radius: 3px; border: 1px solid var(--hair); }
+      .storelbl.custom { color: var(--ok); border-color: var(--ok-edge); background: var(--ok-bg); }
+
+      /* Store notices — non-modal, above the board. A recovered or unreachable
+       * store must be visible without blocking the app from being used. */
+      .notices { display: none; flex-direction: column; gap: 6px; padding: 0 16px 10px; }
+      .notices.show { display: flex; }
+      .notice {
+        display: flex; align-items: flex-start; gap: 10px; padding: 10px 12px; border-radius: 10px;
+        border: 1px solid var(--amber-edge); background: var(--amber-bg);
+      }
+      .notice.error { border-color: var(--stop-edge); background: var(--stop-bg); }
+      .notice .ic { font-size: 14px; flex: none; line-height: 1.3; }
+      .notice .txt { flex: 1; min-width: 0; }
+      .notice .ttl { font-size: 12.5px; font-weight: 700; color: var(--ink); }
+      .notice.error .ttl { color: var(--warn); }
+      .notice .det { font-size: 11.5px; color: var(--ink-2); margin-top: 3px; line-height: 1.55; word-break: break-word; }
+      .notice .x { background: none; border: none; color: var(--ink-3); cursor: pointer; font-size: 14px; flex: none; padding: 0 2px; font-family: inherit; }
+      .notice .x:hover { color: var(--ink); }
+      .notice.upd { border-color: var(--info-edge); background: var(--info-bg); }
+      .notice .upd-btns { display: flex; gap: 7px; margin-top: 8px; }
+      .notice .upd-bar { height: 4px; border-radius: 2px; background: var(--seg-track); margin-top: 8px; overflow: hidden; }
+      .notice .upd-bar > i { display: block; height: 100%; width: 0; background: var(--accent); transition: width .2s; }
+
+      /* Validation report */
+      .vrow { display: flex; gap: 9px; align-items: flex-start; padding: 9px 0; border-bottom: 1px solid var(--hair); }
+      .vrow:last-child { border-bottom: none; }
+      .vtag { font-family: var(--font-mono); font-size: 9.5px; font-weight: 600; letter-spacing: .08em; text-transform: uppercase; padding: 2px 7px; border-radius: 4px; border: 1px solid; flex: none; margin-top: 1px; }
+      .vtag.pass { color: var(--ok); border-color: var(--ok-edge); background: var(--ok-bg); }
+      .vtag.warn { color: var(--amber); border-color: var(--amber-edge); background: var(--amber-bg); }
+      .vtag.fail { color: var(--warn); border-color: var(--stop-edge); background: var(--stop-bg); }
+      .vname { font-size: 12.5px; font-weight: 600; color: var(--ink); }
+      .vdet { font-size: 11.5px; color: var(--ink-2); margin-top: 3px; line-height: 1.55; white-space: pre-wrap; font-family: var(--font-mono); word-break: break-word; }
+      .vsum { font-size: 13px; font-weight: 600; padding: 10px 0 2px; }
+      .vsum.ok { color: var(--ok); } .vsum.bad { color: var(--warn); }
+
+      /* Modal */
+      .veil { position: fixed; inset: 0; z-index: 200; display: none; align-items: center; justify-content: center; background: rgba(6, 6, 8, 0.68); padding: 24px; }
+      .veil.show { display: flex; }
+      .modal {
+        width: 100%; max-width: 620px; max-height: 88vh; display: flex; flex-direction: column;
+        background: linear-gradient(158deg, var(--panel-1), var(--panel-2)); border: 1px solid var(--edge);
+        border-radius: 16px; box-shadow: 0 40px 90px -24px rgba(0, 0, 0, 0.7); overflow: hidden;
+      }
+      .modal.wide { max-width: 760px; }
+      .m-head { display: flex; align-items: center; gap: 10px; padding: 14px 18px; border-bottom: 1px solid var(--hair); }
+      .m-head h3 { font-family: var(--font-display); font-size: 15px; font-weight: 700; }
+      .m-head .m-sub { font-family: var(--font-mono); font-size: 10.5px; color: var(--ink-3); margin-left: auto; }
+      .m-body { padding: 16px 18px; overflow-y: auto; flex: 1; min-height: 0; }
+      .m-foot { display: flex; gap: 8px; align-items: center; padding: 12px 18px; border-top: 1px solid var(--hair); }
+      .m-foot .spacer { flex: 1; }
+
+      .fld { margin-bottom: 14px; }
+      .fld > label { display: block; font-size: 10px; letter-spacing: .15em; text-transform: uppercase; color: var(--ink-3); font-weight: 600; margin-bottom: 6px; }
+      .fld input[type="text"], .fld textarea, .fld select {
+        width: 100%; background: var(--field-bg); border: 1px solid var(--field-edge); border-radius: 8px;
+        color: var(--field-ink); font-family: var(--font-ui); font-size: 13px; padding: 8px 10px;
+        box-shadow: var(--field-shadow); outline: none; -webkit-user-select: text; user-select: text;
+      }
+      .fld input[type="text"]:focus, .fld textarea:focus, .fld select:focus { border-color: var(--accent); }
+      .fld textarea { resize: vertical; min-height: 96px; line-height: 1.55; }
+      .fld select { cursor: pointer; }
+      .fld .hint { font-size: 11px; color: var(--ink-3); margin-top: 5px; line-height: 1.5; }
+      .fld.mono input { font-family: var(--font-mono); }
+      .row2 { display: grid; grid-template-columns: 120px 1fr auto; gap: 8px; margin-bottom: 7px; align-items: center; }
+      .row3 { display: grid; grid-template-columns: 100px 1fr 1.4fr auto; gap: 8px; margin-bottom: 7px; align-items: center; }
+      .rmbtn { background: none; border: 1px solid var(--hair); color: var(--ink-3); border-radius: 7px; width: 28px; height: 28px; cursor: pointer; font-size: 13px; flex: none; }
+      .rmbtn:hover { color: var(--warn); border-color: var(--stop-edge); }
+      .addbtn { background: none; border: 1px dashed var(--hair); color: var(--ink-3); border-radius: 7px; padding: 6px 10px; cursor: pointer; font-family: inherit; font-size: 11.5px; }
+      .addbtn:hover { color: var(--accent-2); border-color: var(--accent); }
+      .mbtn {
+        background: linear-gradient(150deg, var(--surf-1), var(--surf-2)); border: 1px solid var(--hair);
+        color: var(--ink); font-family: inherit; font-size: 12.5px; font-weight: 500; padding: 8px 15px;
+        border-radius: 9px; cursor: pointer;
+      }
+      .mbtn:hover { border-color: var(--accent); }
+      .mbtn.sm { padding: 6px 11px; font-size: 11.5px; }
+
+      /* Welcome — the first-run panel, built on the Preferences furniture */
+      .wel-intro p { font-size: 13px; color: var(--ink-2); line-height: 1.65; margin-bottom: 4px; }
+      .wel-list { display: grid; gap: 10px; }
+      .wel-item { display: grid; grid-template-columns: 148px 1fr; gap: 14px; align-items: baseline; }
+      .wel-t { font-size: 12px; font-weight: 600; color: var(--accent-2); }
+      .wel-d { font-size: 11.5px; color: var(--ink-2); line-height: 1.6; }
+
+      /* Preferences — sectioned panel, one wide modal */
+      .pf-sec { border-top: 1px solid var(--hair); margin-top: 18px; padding-top: 14px; }
+      .pf-sec:first-child { border-top: none; margin-top: 0; padding-top: 0; }
+      .pf-sec > h4 {
+        font-family: var(--font-display); font-size: 10px; letter-spacing: .16em;
+        text-transform: uppercase; color: var(--accent-2); font-weight: 700; margin-bottom: 10px;
+      }
+      .pf-grid { display: grid; grid-template-columns: 132px 1fr; gap: 10px 14px; align-items: center; }
+      .pf-grid > .lab { font-size: 11.5px; color: var(--ink-2); }
+      .pf-grid > .lab .sub { display: block; font-size: 10.5px; color: var(--ink-3); margin-top: 2px; }
+      .pf-grid select, .pf-grid input[type="text"] {
+        width: 100%; background: var(--field-bg); border: 1px solid var(--field-edge); border-radius: 8px;
+        color: var(--field-ink); font-family: var(--font-ui); font-size: 12.5px; padding: 7px 9px;
+        box-shadow: var(--field-shadow); outline: none;
+      }
+      .pf-grid select:focus, .pf-grid input[type="text"]:focus { border-color: var(--accent); }
+      .pf-note { font-size: 11px; color: var(--ink-3); line-height: 1.55; margin-top: 8px; }
+      .pf-acts { display: flex; flex-wrap: wrap; gap: 7px; margin-top: 10px; }
+      .pf-path {
+        font-family: var(--font-mono); font-size: 10.5px; color: var(--ink-2); background: var(--surf-2);
+        border: 1px solid var(--hair); border-radius: 7px; padding: 7px 9px; word-break: break-all;
+        -webkit-user-select: text; user-select: text;
+      }
+      /* Light/dark and the text-size stepper share a segmented look. */
+      .seg { display: inline-flex; background: var(--seg-track); border: 1px solid var(--hair); border-radius: 9px; padding: 2px; gap: 2px; }
+      .seg button {
+        background: none; border: none; color: var(--seg-ink); font-family: inherit; font-size: 11.5px;
+        font-weight: 500; padding: 5px 12px; border-radius: 7px; cursor: pointer; min-width: 34px;
+      }
+      .seg button:hover { color: var(--ink); }
+      .seg button.on { color: var(--on-accent, #fff); background: linear-gradient(180deg, var(--seg-active-1), var(--seg-active-2)); }
+      .seg .val { font-family: var(--font-mono); font-size: 11.5px; color: var(--ink); min-width: 46px; text-align: center; align-self: center; }
+      /* Theme cards — the list of what is on disk */
+      .th-list { display: grid; gap: 7px; }
+      .th {
+        display: flex; align-items: flex-start; gap: 10px; text-align: left; width: 100%;
+        background: linear-gradient(150deg, var(--surf-1), var(--surf-2)); border: 1px solid var(--hair);
+        border-radius: 10px; padding: 9px 11px; cursor: pointer; color: var(--ink); font-family: inherit;
+      }
+      .th:hover { border-color: var(--accent); }
+      .th.on { border-color: var(--accent); background: var(--row-sel); }
+      .th-sw { display: flex; gap: 3px; flex: none; margin-top: 2px; }
+      .th-sw i { width: 11px; height: 22px; border-radius: 3px; border: 1px solid var(--hair); }
+      .th-txt { flex: 1; min-width: 0; }
+      .th-name { font-size: 12.5px; font-weight: 600; display: flex; align-items: baseline; gap: 7px; }
+      .th-name .by { font-size: 10.5px; font-weight: 400; color: var(--ink-3); }
+      .th-desc { font-size: 11px; color: var(--ink-3); line-height: 1.5; margin-top: 3px; }
+      .th-file { font-family: var(--font-mono); font-size: 9.5px; color: var(--ink-3); margin-top: 4px; word-break: break-all; }
+      .th-tick { flex: none; color: var(--accent); font-size: 13px; margin-top: 2px; }
+      .mbtn.go { color: var(--on-accent, #fff); background: linear-gradient(180deg, var(--seg-active-1), var(--seg-active-2)); border-color: transparent; }
+      .mbtn.danger { color: var(--warn); }
+      .th .tag { font-size: 9.5px; text-transform: uppercase; letter-spacing: .08em; color: var(--ink-3); border: 1px solid var(--hair); border-radius: 3px; padding: 0 4px; }
+      /* Theme maker */
+      .tm-head { display: flex; gap: 8px; align-items: center; margin-bottom: 12px; }
+      .tm-head input[type="text"] { flex: 1; }
+      .tm-bar { display: flex; gap: 8px; align-items: center; margin: 10px 0 8px; }
+      .tm-bar select { max-width: 280px; }
+      .tm-rows { display: grid; grid-template-columns: 150px 34px 110px 1fr auto; gap: 6px 10px; align-items: center; }
+      .tm-rows .lab { font-size: 12px; color: var(--ink); }
+      .tm-rows .lab .sub { display: block; font-size: 10.5px; color: var(--ink-3); }
+      .tm-rows input[type="color"] { width: 34px; height: 26px; border: 1px solid var(--hair); border-radius: 6px; background: none; padding: 0; cursor: pointer; }
+      .tm-rows input[type="text"] { font-family: var(--font-mono); font-size: 12px; padding: 5px 8px; }
+      .tm-rows input.bad { border-color: var(--warn); }
+      .tm-auto { background: none; border: 1px solid var(--hair); color: var(--ink-3); border-radius: 6px; font-size: 10.5px; padding: 3px 7px; cursor: pointer; font-family: inherit; justify-self: start; }
+      .tm-auto:hover { color: var(--accent-2); border-color: var(--accent); }
+      .tm-badge { justify-self: start; font-family: var(--font-mono); font-size: 10px; padding: 1px 6px; border-radius: 4px; border: 1px solid; white-space: nowrap; }
+      .tm-badge.good { color: var(--ok); border-color: var(--ok-edge); background: var(--ok-bg); }
+      .tm-badge.ok { color: var(--amber); border-color: var(--amber-edge); background: var(--amber-bg); }
+      .tm-badge.bad { color: var(--warn); border-color: var(--stop-edge); background: var(--stop-bg); }
+      .tm-status { min-height: 1.5em; }
+      .imp-src { width: 100%; min-height: 140px; font-family: var(--font-mono); font-size: 11.5px; }
+      .mbtn.danger:hover { border-color: var(--stop-edge); background: var(--stop-bg); }
+      .m-msg { font-size: 13px; color: var(--ink-2); line-height: 1.6; }
+
+      .board::-webkit-scrollbar, .sb-scroll::-webkit-scrollbar, .m-body::-webkit-scrollbar { width: 11px; }
+      .board::-webkit-scrollbar-thumb, .sb-scroll::-webkit-scrollbar-thumb, .m-body::-webkit-scrollbar-thumb { background: var(--seg-track); border-radius: 6px; border: 3px solid transparent; background-clip: padding-box; }
+      .board::-webkit-scrollbar-thumb:hover { background: var(--ink-3); }
+    </style>
+    <style id="themevars"></style>
+    <script>
+      // Pre-paint: last session's generated theme CSS, replayed synchronously
+      // so the window opens in the chosen theme rather than flashing the
+      // built-in palette while the backend answers. Replaced by the real
+      // thing a moment later; a stale or missing cache costs nothing.
+      try {
+        const m = localStorage.getItem("2do-theme");
+        if (m) document.documentElement.setAttribute("data-theme", m);
+        const v = localStorage.getItem("2do-themevars");
+        if (v) document.getElementById("themevars").textContent = v;
+      } catch (e) { /* private mode, cleared storage — the defaults are fine */ }
+    </script>
+  </head>
+  <body>
+    <div class="panel">
+      <div class="header">
+        <div class="brand">
+          <div class="brand-row"><span class="live-dot"></span><span class="logo">2DO</span></div>
+          <span class="subtitle">programme tracker</span>
+        </div>
+        <div class="header-right">
+          <button id="addBoard" class="rbtn" type="button" title="New board">＋</button>
+          <button id="expMd" class="rbtn" type="button" title="Export the whole workspace as Markdown">↧</button>
+          <button id="expNotes" class="rbtn" type="button" title="Export notes">📝</button>
+          <button id="theme" class="rbtn" type="button" aria-label="Toggle theme" title="Toggle light / dark">◐</button>
+          <button id="prefsBtn" class="rbtn" type="button" aria-label="Preferences" title="Preferences (⌘,)">⚙</button>
+        </div>
+      </div>
+
+      <div class="body">
+        <aside class="sidebar">
+          <div class="sb-head">
+            <button id="projBtn" class="projbtn" type="button" title="Switch project">
+              <span class="pglyph">◈</span>
+              <span class="pname" id="projName">—</span>
+              <span class="pchev">▾</span>
+            </button>
+          </div>
+          <div class="sb-cal">
+            <button id="calBtn" class="src calsrc" type="button" title="Calendar — deadlines and events (⌘⇧C)">
+              <div class="src-top"><span class="src-no">📅</span><span class="src-name">Calendar</span></div>
+              <div class="src-cap" id="calCap"><span>—</span></div>
+            </button>
+          </div>
+          <div class="sb-sub">
+            <span class="sb-title">Boards</span>
+            <span class="sb-tot" id="sbTotal">—</span>
+          </div>
+          <div class="sb-scroll"><div id="rail"><div class="sb-empty">Loading…</div></div></div>
+          <div class="sb-foot">
+            <button id="showArch" class="tbtn" type="button" title="Show archived boards, sections and tasks">Archived</button>
+            <button id="addProject" class="tbtn" type="button" title="New project">＋ Project</button>
+          </div>
+        </aside>
+
+        <main class="main">
+          <div class="cards">
+            <div class="card" data-filter="all" title="Show every task on this board"><div class="lbl">Total tasks</div><div class="val" id="kTotal">0</div><span class="cue">show</span></div>
+            <div class="card done" data-filter="done" title="Show only the completed tasks"><div class="lbl">Complete</div><div class="val" id="kDone">0</div><span class="cue">filter</span></div>
+            <div class="card" data-filter="open" title="Show only the tasks still open"><div class="lbl">Open</div><div class="val" id="kOpen">0</div><span class="cue">filter</span></div>
+            <div class="card blocked" data-filter="blocked" title="Show only the blocked tasks"><div class="lbl">Blocked</div><div class="val" id="kBlocked">0</div><span class="cue">filter</span></div>
+          </div>
+
+          <div class="volbar-wrap"><div class="volbar"><i id="progbar"></i></div></div>
+
+          <div class="bhead">
+            <div class="bhead-txt">
+              <h1 id="bTitle">—</h1>
+              <div class="desc" id="bDesc"></div>
+            </div>
+            <button id="editBoard" class="rbtn" type="button" title="Edit this board">✎</button>
+          </div>
+
+          <div class="toolbar">
+            <button class="tbtn" data-filter="all" type="button">All</button>
+            <button class="tbtn" data-filter="open" type="button">Open only</button>
+            <button class="tbtn" data-filter="done" type="button">Done only</button>
+            <button class="tbtn" data-filter="blocked" type="button">Blocked</button>
+            <span class="spacer"></span>
+            <button id="headlines" class="tbtn" type="button" title="Fold every task down to its title (⌘⇧H)">Headlines</button>
+            <button id="expandAll" class="tbtn" type="button" title="Open every section and unfold every task">Expand all</button>
+            <button id="collapseAll" class="tbtn" type="button" style="display:none" title="Collapse every named section, hiding its tasks">Collapse all</button>
+            <button id="addSection" class="tbtn" type="button">＋ Section</button>
+            <button id="addTask" class="tbtn primary" type="button">＋ Task</button>
+            <span class="savenote" id="savenote"></span>
+          </div>
+
+          <div class="notices" id="updates"></div>
+          <div class="notices" id="notices"></div>
+
+          <div class="board" id="board"></div>
+
+          <div class="calview" id="cal">
+            <div class="cal-head">
+              <button id="calPrev" class="tbtn" type="button" title="Previous month">‹</button>
+              <button id="calToday" class="tbtn" type="button">Today</button>
+              <button id="calNext" class="tbtn" type="button" title="Next month">›</button>
+              <h1 id="calTitle">—</h1>
+              <div class="cal-legend">
+                <span><i style="background:var(--accent)"></i>Task due</span>
+                <span><i style="background:var(--warn)"></i>Overdue</span>
+                <span><i style="background:var(--info)"></i>Event</span>
+              </div>
+              <span class="spacer"></span>
+              <span class="savenote"></span>
+              <button id="calAdd" class="tbtn primary" type="button">＋ Event</button>
+            </div>
+            <div class="cal-body">
+              <div class="cal-grid" id="calGrid"></div>
+              <div class="cal-side" id="calSide"></div>
+            </div>
+          </div>
+        </main>
+      </div>
+
+      <div class="footstrip">
+        <span class="storelbl" id="storeLbl">store</span>
+        <span id="storePath">—</span>
+        <a id="revealStore">Reveal</a>
+        <a id="prefsLink">Preferences…</a>
+        <span class="grow"></span>
+      </div>
+    </div>
+
+    <div id="projDrop" class="pdrop"></div>
+
+    <div class="veil" id="veil"><div class="modal" id="modal"></div></div>
+
+    <script>
+      const T = window.__TAURI__;
+      const invoke = T ? T.core.invoke : null;
+      const dialog = T ? T.dialog : null;
+
+      // ---- Platform wording ----
+      // The backend says which OS this build is (data_paths.platform); the
+      // words "Finder" and "macOS" then belong nowhere but here. Filled in on
+      // the first refreshFooter, which runs before any window is reachable.
+      let osKind = "macos";
+      const FILE_MGR = { macos: "Finder", windows: "Explorer", linux: "Files" };
+      const APP_DATA = { macos: "macOS", windows: "Windows", linux: "system" };
+      const revealLabel = () => (osKind === "macos" ? "Reveal in " : "Show in ") + (FILE_MGR[osKind] || "Files");
+      const appDataLabel = () => "default " + (APP_DATA[osKind] || "system") + " app-data folder";
+
+      const el = (tag, cls, txt) => { const n = document.createElement(tag); if (cls) n.className = cls; if (txt != null) n.textContent = txt; return n; };
+      const byId = (id) => document.getElementById(id);
+
+      const STATUS = {
+        blocked: ["st-blocked", "Blocked"],
+        progress: ["st-progress", "In progress"],
+        ready: ["st-ready", "Ready / done-able"],
+      };
+      const SCHEME_CLS = { "9001": "c-9001", "27001": "c-27001" };
+      const schemeLabel = (c) => (c.scheme === "9001" ? "ISO 9001 " + c.clause : c.scheme === "27001" ? "ISO 27001 " + c.clause : c.clause);
+
+      // ---- Appearance: themes, fonts, text size ----------------------------
+      // A theme is a file in <store>/_themes/ holding token maps for dark and
+      // light. The backend reads and sanitises them; this turns the tokens
+      // into CSS custom properties on :root. Anything a theme omits falls
+      // through to the palette in the stylesheet above, so a three-token
+      // theme works and a half-written one cannot break the app.
+      //
+      // Settings live in config.json, not localStorage — they belong beside
+      // the store location, and are then editable by hand like everything
+      // else. localStorage keeps a copy purely to pre-paint the next launch.
+
+      let prefs = null;
+
+      // The font menu. "" means "whatever the theme asks for", which is the
+      // default and the way to get a theme's own typography back.
+      const UI_FONTS = [
+        ["", "Theme's own"],
+        ['"Space Grotesk", "Helvetica Neue", sans-serif', "Space Grotesk"],
+        ['"Inter", "Helvetica Neue", sans-serif', "Inter"],
+        ['"Poppins", "Helvetica Neue", sans-serif', "Poppins"],
+        ['"IBM Plex Sans", "Helvetica Neue", sans-serif', "IBM Plex Sans"],
+        ['"Nunito", "Helvetica Neue", sans-serif', "Nunito"],
+        ['"Helvetica Neue", Helvetica, Arial, sans-serif', "Helvetica Neue"],
+        ["system-ui, sans-serif", "System"],
+      ];
+      const MONO_FONTS = [
+        ["", "Theme's own"],
+        ['"IBM Plex Mono", ui-monospace, monospace', "IBM Plex Mono"],
+        ['"Fira Code", ui-monospace, monospace', "Fira Code"],
+        ['"JetBrains Mono", ui-monospace, monospace', "JetBrains Mono"],
+        ["ui-monospace, Menlo, Consolas, monospace", "System mono"],
+      ];
+
+      // Text size steps. Coarse on purpose — this is a legibility control, not
+      // a design tool, and every step wants to look deliberate.
+      const ZOOM_STEPS = [0.7, 0.8, 0.9, 1.0, 1.1, 1.25, 1.4, 1.6, 1.8, 2.0];
+      const nearestZoom = (z) =>
+        ZOOM_STEPS.reduce((a, b) => (Math.abs(b - z) < Math.abs(a - z) ? b : a), 1.0);
+
+      const themeById = (id) => (prefs?.themes || []).find((t) => t.id === id) || null;
+
+      // Turn a theme into CSS text. Font overrides win over the theme's own,
+      // and both are emitted last so they beat the stylesheet defaults.
+      // ---- Palette themes (the format Fathom uses) ---------------------------
+      // A theme mode can be a full set of 2DO tokens (panel-1, ink, …) or a
+      // short palette — background and text, plus whichever of window, hover,
+      // text2, text3, separator, accent, success, warning, danger and folder it
+      // cares to give. A palette is turned into the full token set here; any
+      // 2DO token written beside it wins over what is worked out. Fathom's
+      // themes, base16 schemes and VS Code themes all arrive as palettes.
+      const PALETTE = [
+        ["background", "Background", "Cards, dialogs, the window"],
+        ["window", "Window", "Behind everything; the rail"],
+        ["hover", "Hover row", "The row under the pointer"],
+        ["text", "Text", "Titles and most text"],
+        ["text2", "Secondary text", "Detail, labels"],
+        ["text3", "Tertiary text", "Counts, hints, dates"],
+        ["separator", "Separator", "Lines between things"],
+        ["accent", "Accent", "Selection, buttons, progress"],
+        ["folder", "Info", "Event chips, ISO 27001 chips, links"],
+        ["success", "Success", "Done, ISO 9001 chips"],
+        ["warning", "Warning", "In progress, due soon"],
+        ["danger", "Danger", "Blocked, overdue"],
+      ];
+      const PALETTE_KEYS = new Set(PALETTE.map(([k]) => k));
+      const PALETTE_REQUIRED = new Set(["background", "text"]);
+      const hexRe = /^#?([0-9a-f]{3,8})$/i;
+      function parseHex(c) {
+        const m = hexRe.exec(String(c || "").trim()); if (!m) return null;
+        let h = m[1];
+        if (h.length === 3 || h.length === 4) h = [...h].map((x) => x + x).join("");
+        if (h.length !== 6 && h.length !== 8) return null;
+        return [0, 2, 4].map((i) => parseInt(h.slice(i, i + 2), 16));
+      }
+      const toHex = (rgb) => "#" + rgb.map((v) => Math.round(Math.min(255, Math.max(0, v))).toString(16).padStart(2, "0")).join("");
+      const mix = (a, b, t) => a.map((v, i) => v + (b[i] - v) * t); // t = share of b
+      const rgba = (rgb, a) => `rgba(${rgb.map(Math.round).join(", ")}, ${a})`;
+      const lum = (rgb) => { const f = (v) => { v /= 255; return v <= 0.03928 ? v / 12.92 : ((v + 0.055) / 1.055) ** 2.4; }; const [r, g, b] = rgb.map(f); return 0.2126 * r + 0.7152 * g + 0.0722 * b; };
+      const contrast = (a, b) => { const x = lum(a), y = lum(b); return (Math.max(x, y) + 0.05) / (Math.min(x, y) + 0.05); };
+      const isDark = (rgb) => lum(rgb) < 0.2;
+      const onColour = (c) => (contrast(c, [255, 255, 255]) >= contrast(c, [20, 22, 26]) ? "#ffffff" : "#14161a");
+      const BLACK = [0, 0, 0], WHITE = [255, 255, 255];
+      const isPalette = (m) => !!(m && parseHex(m.background) && parseHex(m.text));
+
+      /** The full 2DO token set worked out from palette p for mode. */
+      function paletteTokens(p, mode) {
+        const bg = parseHex(p.background), fg = parseHex(p.text);
+        if (!bg || !fg) return null;
+        const d = mode === "dark";
+        const c = (k) => parseHex(p[k]);
+        const win = c("window") || mix(bg, BLACK, d ? 0.22 : 0.035);
+        const acc = c("accent") || parseHex(d ? "#dd8843" : "#c06f2b");
+        const ok = c("success") || parseHex(d ? "#7fc79b" : "#3f8a5f");
+        const info = c("folder") || parseHex(d ? "#7aa7c7" : "#3d6f96");
+        const amber = c("warning") || parseHex(d ? "#e4a35a" : "#b8791f");
+        const stop = c("danger") || parseHex(d ? "#d85f37" : "#c2542c");
+        const sep = c("separator");
+        return {
+          "panel-1": toHex(bg), "panel-2": toHex(win),
+          "surf-1": toHex(d ? mix(bg, fg, 0.045) : mix(bg, WHITE, 0.6)),
+          "surf-2": toHex(mix(bg, win, 0.5)),
+          "ink": toHex(fg),
+          "ink-2": toHex(c("text2") || mix(fg, bg, 0.28)),
+          "ink-3": toHex(c("text3") || mix(fg, bg, 0.42)),
+          "hair": sep ? rgba(sep, 0.7) : rgba(fg, d ? 0.09 : 0.16),
+          "edge": rgba(fg, d ? 0.05 : 0.08),
+          "accent": toHex(acc),
+          "accent-2": toHex(d ? mix(acc, WHITE, 0.15) : mix(acc, BLACK, 0.08)),
+          "live": toHex(d ? mix(acc, WHITE, 0.15) : acc),
+          "warn": toHex(stop),
+          "seg-track": toHex(mix(bg, fg, d ? 0.06 : 0.08)),
+          "seg-ink": toHex(mix(fg, bg, 0.38)),
+          "seg-active-1": toHex(acc),
+          "seg-active-2": toHex(mix(acc, BLACK, 0.28)),
+          "field-bg": d ? `linear-gradient(${toHex(mix(win, BLACK, 0.35))}, ${toHex(mix(win, BLACK, 0.55))})`
+                        : `linear-gradient(${toHex(mix(bg, WHITE, 0.75))}, ${toHex(mix(bg, WHITE, 0.55))})`,
+          "field-ink": toHex(fg),
+          "field-label": toHex(c("text3") || mix(fg, bg, 0.42)),
+          "field-edge": rgba(fg, d ? 0.07 : 0.16),
+          "card-shadow": d ? "0 10px 24px -12px rgba(0, 0, 0, 0.55)" : "0 12px 26px -14px rgba(20, 26, 40, 0.25)",
+          "sink-shadow": d ? "inset 0 1px 3px rgba(0, 0, 0, 0.45)" : "inset 0 1px 3px rgba(0, 0, 0, 0.12)",
+          "field-shadow": d ? "inset 0 2px 8px rgba(0, 0, 0, 0.6)" : "inset 0 1px 4px rgba(0, 0, 0, 0.10)",
+          "row-hover": c("hover") ? toHex(c("hover")) : rgba(acc, 0.08),
+          "row-sel": rgba(acc, 0.2),
+          "list-bg": d ? `linear-gradient(${toHex(mix(win, BLACK, 0.25))}, ${toHex(mix(win, BLACK, 0.45))})`
+                       : `linear-gradient(${toHex(mix(win, bg, 0.5))}, ${toHex(win)})`,
+          "drop": rgba(acc, 0.16),
+          "ok": toHex(ok), "ok-bg": rgba(ok, 0.09), "ok-edge": rgba(ok, 0.42),
+          "info": toHex(info), "info-bg": rgba(info, 0.09), "info-edge": rgba(info, 0.42),
+          "amber": toHex(amber), "amber-bg": rgba(amber, 0.09), "amber-edge": rgba(amber, 0.4),
+          "stop-bg": rgba(stop, 0.1), "stop-edge": rgba(stop, 0.45),
+          "on-accent": onColour(acc),
+        };
+      }
+      /** A theme mode's tokens as the stylesheet wants them. */
+      function resolveTokens(m, mode) {
+        if (!isPalette(m)) return m || {};
+        const own = Object.fromEntries(Object.entries(m).filter(([k]) => !PALETTE_KEYS.has(k)));
+        return { ...paletteTokens(m, mode), ...own };
+      }
+
+      function themeCss(p) {
+        const t = themeById(p.theme);
+        const decl = (tokens) =>
+          Object.entries(tokens || {}).map(([k, v]) => `--${k}: ${v}`).join("; ");
+        const out = [];
+        if (t) {
+          if (Object.keys(t.dark || {}).length) out.push(`:root { ${decl(resolveTokens(t.dark, "dark"))} }`);
+          if (Object.keys(t.light || {}).length) out.push(`:root[data-theme="light"] { ${decl(resolveTokens(t.light, "light"))} }`);
+        }
+        const fonts = {
+          "font-display": p.font_display || t?.fonts?.display,
+          "font-ui": p.font_ui || t?.fonts?.ui,
+          "font-mono": p.font_mono || t?.fonts?.mono,
+        };
+        const set = Object.entries(fonts).filter(([, v]) => v);
+        if (set.length) out.push(`:root { ${set.map(([k, v]) => `--${k}: ${v}`).join("; ")} }`);
+        return out.join("\n");
+      }
+
+      // Apply settled prefs — always the backend's version, never the UI's
+      // guess, so what is on screen is what is in config.json.
+      function applyPrefs(p) {
+        prefs = p;
+        const css = themeCss(p);
+        byId("themevars").textContent = css;
+        document.documentElement.setAttribute("data-theme", p.mode);
+        byId("theme").title = p.mode === "light" ? "Switch to dark" : "Switch to light";
+        try {
+          localStorage.setItem("2do-theme", p.mode);
+          localStorage.setItem("2do-themevars", css);
+        } catch (e) { /* nothing to do — the cache is an optimisation */ }
+      }
+
+      // Save a patch and re-render from what came back.
+      async function savePrefs(patch) {
+        try {
+          applyPrefs(await invoke("save_prefs", { patch }));
+          return true;
+        } catch (e) {
+          flash("⚠ " + e, true);
+          return false;
+        }
+      }
+
+      async function loadPrefs() {
+        try { applyPrefs(await invoke("load_prefs")); }
+        catch (e) { /* the stylesheet's own palette is a working fallback */ }
+      }
+
+      // First run: the settings file has no "welcomed" flag yet. Deliberately
+      // after the board has rendered, so the panel opens over a real window
+      // rather than an empty one.
+      async function maybeWelcome() {
+        await loadPrefs();
+        if (prefs && !prefs.welcomed) openWelcome();
+      }
+
+      const toggleMode = () => savePrefs({ mode: prefs?.mode === "light" ? "dark" : "light" });
+
+      async function stepZoom(dir) {
+        const now = nearestZoom(prefs?.zoom ?? 1.0);
+        const i = ZOOM_STEPS.indexOf(now);
+        const next = ZOOM_STEPS[Math.min(ZOOM_STEPS.length - 1, Math.max(0, i + dir))];
+        if (next === prefs?.zoom) return;
+        if (await savePrefs({ zoom: next })) flash(`Text size ${Math.round(next * 100)}%`);
+      }
+
+      byId("theme").addEventListener("click", toggleMode);
+
+      // The menu bar does no work of its own — it emits the id of whatever was
+      // chosen, and each id maps onto the same function the in-window control
+      // calls. One behaviour per action, two ways to reach it.
+      async function listenForMenu() {
+        if (!T?.event) return;
+        const acts = {
+          prefs: () => openPrefs(),
+          welcome: () => openWelcome(),
+          themes: () => openPrefs("themes"),
+          "zoom-in": () => stepZoom(1),
+          "zoom-out": () => stepZoom(-1),
+          "zoom-reset": () => savePrefs({ zoom: 1 }),
+          "toggle-mode": toggleMode,
+          headlines: () => byId("headlines").click(),
+          "expand-all": () => byId("expandAll").click(),
+          "collapse-all": () => byId("collapseAll").click(),
+          "new-task": () => byId("addTask").click(),
+          "new-board": () => byId("addBoard").click(),
+          "new-project": () => byId("addProject").click(),
+          "export-md": () => byId("expMd").click(),
+          "export-notes": () => byId("expNotes").click(),
+          "reveal-store": () => byId("revealStore").click(),
+          validate: () => runValidate(),
+          reload: async () => { await reload(); await refreshFooter(); flash("Reloaded from disk"); },
+          archived: () => byId("showArch").click(),
+          calendar: () => (state.view === "calendar" ? setView("board") : openCalendar()),
+          "check-updates": () => checkForUpdates(true),
+        };
+        await T.event.listen("menu", (e) => {
+          const fn = acts[e.payload];
+          if (fn) fn();
+        });
+      }
+
+      // ---- State ----
+      const state = {
+        projects: [],      // every project, with its rollup, for the switcher
+        projectId: null,   // the open project
+        ws: null,          // the open project's content
+        st: null,          // the open project's progress, keyed by task id
+        boardId: null,
+        filter: "all",
+        showArchived: false,
+        view: "board",     // "board" or "calendar"
+        calMonth: null,    // first of the month the calendar shows
+      };
+
+      const live = (xs) => (state.showArchived ? xs : xs.filter((x) => !x.archived));
+      const boards = () => live(state.ws.boards);
+      const board = () => state.ws.boards.find((b) => b.id === state.boardId) || boards()[0] || null;
+      const ts = (id) => state.st.tasks[id] || { done: false, notes: "", updated: "" };
+      const isDone = (id) => !!ts(id).done;
+      const allTasks = (b) => live(b.sections).flatMap((s) => live(s.tasks));
+      const findTask = (id) => {
+        for (const b of state.ws.boards) for (const s of b.sections) {
+          const i = s.tasks.findIndex((t) => t.id === id);
+          if (i >= 0) return { board: b, section: s, task: s.tasks[i], index: i };
+        }
+        return null;
+      };
+      // Display number: the task's own if it has one, else board prefix + position.
+      const displayNo = (b, t, i) => t.no || (b.no ? `${b.no}.${i + 1}` : String(i + 1));
+
+      // ---- Save feedback ----
+      let noteTimer = null;
+      function flash(msg, warn) {
+        const ns = document.querySelectorAll(".savenote");
+        ns.forEach((n) => { n.textContent = msg; n.classList.toggle("warn", !!warn); });
+        clearTimeout(noteTimer);
+        noteTimer = setTimeout(() => ns.forEach((n) => { n.textContent = ""; n.classList.remove("warn"); }), 4000);
+      }
+      async function call(cmd, args) {
+        try { return await invoke(cmd, args || {}); }
+        catch (e) {
+          // The backend refuses to overwrite a store file that changed on disk
+          // since it was loaded, and says so with a CONFLICT sentinel rather
+          // than an error. Turn that into a choice, not a failure.
+          const m = /^CONFLICT\|(tasks|state)\|(.*)$/.exec(String(e));
+          if (m) { showConflict(m[1], m[2]); throw e; }
+          flash("⚠ " + e, true);
+          throw e;
+        }
+      }
+
+      // Something edited the store while 2DO had it open. Neither side is
+      // automatically right, so ask — and be explicit about what each choice
+      // throws away.
+      function showConflict(which, changedAt) {
+        const file = which === "tasks" ? "tasks.json" : "state.json";
+        const mine = which === "tasks" ? "board and task edits" : "ticks and notes";
+        const body = el("div");
+        body.append(el("p", "m-msg",
+          `${file} on disk has changed since 2DO loaded it — last written ${changedAt}. `
+          + "2DO stopped rather than overwrite it."));
+        body.append(el("p", "m-msg",
+          "Something else edited the store: a text editor, a script, or another copy of 2DO. "
+          + "Pick which version survives."));
+        openModal({
+          title: "The store changed on disk",
+          body,
+          actions: [
+            { label: "Overwrite with 2DO's version", cls: "danger", fn: async () => {
+                closeModal();
+                try { await invoke("force_save", { which }); }
+                catch (e) { flash("⚠ " + e, true); return; }
+                await reload(); await refreshFooter();
+                flash(`Overwrote ${file} — the external edit was discarded`);
+              } },
+            "spacer",
+            { label: "Reload from disk", cls: "go", fn: async () => {
+                closeModal();
+                try { await invoke("reload_store"); }
+                catch (e) { flash("⚠ " + e, true); return; }
+                await reload(); await refreshFooter();
+                state.filter = state.st.view.filter || "all";
+                state.boardId = state.st.view.board || (state.ws.boards[0] && state.ws.boards[0].id) || null;
+                syncFilterButtons(); renderBoard();
+                flash(`Reloaded ${file} from disk — your unsaved ${mine} were discarded`);
+              } },
+          ],
+        });
+      }
+
+      // ---- Folding -----------------------------------------------------------
+      // Sections and tasks share one persisted map, keyed by id — task ids are
+      // unique across the whole store, which is what makes that safe.
+
+      // Only ever store the interesting half: an entry saying "not collapsed"
+      // is the default, and would just be noise in state.json.
+      function setCollapsed(id, on) {
+        if (on) state.st.view.collapsed[id] = true;
+        else delete state.st.view.collapsed[id];
+      }
+
+      const canFoldTask = (t) =>
+        !!(t.detail || (t.std && t.std.length) || (t.links && t.links.length) || ts(t.id).notes);
+
+      // Every task on the board, archived included: folding one that is hidden
+      // costs nothing, and it keeps the toggle consistent whether or not
+      // "Archived" is showing.
+      const boardTasks = () => {
+        const b = board();
+        return b ? b.sections.flatMap((sec) => sec.tasks) : [];
+      };
+
+      // "Headlines" is on when there is nothing left to fold.
+      function headlinesOn() {
+        const f = boardTasks().filter(canFoldTask);
+        return f.length > 0 && f.every((t) => state.st.view.collapsed[t.id]);
+      }
+
+      function toggleFold(id) {
+        setCollapsed(id, !state.st.view.collapsed[id]);
+        saveView(); renderBoard();
+      }
+
+      function foldAllTasks(fold) {
+        const b = board(); if (!b) return;
+        boardTasks().filter(canFoldTask).forEach((t) => setCollapsed(t.id, fold));
+        // Folding tasks behind a collapsed section achieves nothing visible,
+        // so opening the sections is part of the same intent.
+        if (fold) live(b.sections).forEach((sec) => setCollapsed(sec.id, false));
+        saveView(); renderBoard();
+      }
+
+      // ---- Persist view (which board, collapsed sections, filter) ----
+      let viewTimer = null;
+      function saveView() {
+        clearTimeout(viewTimer);
+        viewTimer = setTimeout(() => {
+          invoke("save_view", { board: state.boardId, collapsed: state.st.view.collapsed, filter: state.filter }).catch(() => {});
+        }, 250);
+      }
+
+      // ---- Rail ----
+      function renderRail() {
+        renderCalCap();
+        const rail = byId("rail");
+        rail.innerHTML = "";
+        const list = boards();
+        if (!list.length) { rail.append(el("div", "sb-empty", "No boards yet — ＋ to add one.")); return; }
+
+        let wsTotal = 0, wsDone = 0;
+        state.ws.boards.filter((b) => !b.archived).forEach((b) => {
+          const t = allTasks(b); wsTotal += t.length; wsDone += t.filter((x) => isDone(x.id)).length;
+        });
+        byId("sbTotal").textContent = `${wsDone}/${wsTotal}`;
+
+        list.forEach((b) => {
+          const tasks = allTasks(b);
+          const done = tasks.filter((t) => isDone(t.id)).length;
+          const btn = el("button", "src" + (state.view === "board" && b.id === state.boardId ? " active" : "") + (b.archived ? " archived" : ""));
+          btn.type = "button";
+          btn.dataset.board = b.id;
+          btn.setAttribute("draggable", "true");
+
+          const top = el("div", "src-top");
+          top.append(el("span", "src-no", b.no || "·"), el("span", "src-name", b.title));
+          btn.append(top);
+
+          const cap = el("div", "src-cap");
+          cap.append(el("span", null, `${done}/${tasks.length}`), el("span", null, tasks.length ? Math.round((done / tasks.length) * 100) + "%" : "—"));
+          btn.append(cap);
+
+          const mini = el("div", "sb-mini"); const fill = el("i");
+          fill.style.width = (tasks.length ? (done / tasks.length) * 100 : 0) + "%";
+          mini.append(fill); btn.append(mini);
+
+          btn.addEventListener("click", () => openBoard(b.id));
+          rail.append(btn);
+        });
+      }
+
+      // ---- Board rendering ----
+      function renderKpis(b) {
+        const tasks = b ? allTasks(b) : [];
+        const done = tasks.filter((t) => isDone(t.id)).length;
+        const blocked = tasks.filter((t) => t.status === "blocked" && !isDone(t.id)).length;
+        byId("kTotal").textContent = tasks.length;
+        byId("kDone").textContent = done;
+        byId("kOpen").textContent = tasks.length - done;
+        byId("kBlocked").textContent = blocked;
+        byId("progbar").style.width = (tasks.length ? (done / tasks.length) * 100 : 0) + "%";
+      }
+
+      function renderHeading(b) {
+        const h = byId("bTitle");
+        h.innerHTML = "";
+        if (!b) { h.append(el("span", null, "No board")); byId("bDesc").textContent = ""; return; }
+        if (b.no) h.append(el("span", "no", b.no));
+        h.append(el("span", null, b.title));
+        if (b.archived) h.append(el("span", "arch-flag", "archived"));
+        byId("bDesc").textContent = b.desc || "";
+      }
+
+      function passesFilter(t) {
+        if (state.filter === "open") return !isDone(t.id);
+        if (state.filter === "done") return isDone(t.id);
+        if (state.filter === "blocked") return t.status === "blocked";
+        return true;
+      }
+
+      function taskEl(b, t, index) {
+        const st = ts(t.id);
+        // What there is to fold away, named for the tooltip. A task with only
+        // a title has nothing to hide and gets no chevron.
+        const hidden = [];
+        if (t.std && t.std.length) hidden.push(t.std.length === 1 ? "1 clause" : `${t.std.length} clauses`);
+        if (t.detail) hidden.push("detail");
+        if (t.links && t.links.length) hidden.push(t.links.length === 1 ? "1 link" : `${t.links.length} links`);
+        if (st.notes) hidden.push("notes");
+        const canFold = hidden.length > 0;
+        const folded = canFold && !!state.st.view.collapsed[t.id];
+
+        const node = el("div", "task" + (st.done ? " done" : "") + (st.notes ? " has-note" : "")
+          + (t.archived ? " archived" : "") + (canFold ? " foldable" : "") + (folded ? " folded" : ""));
+        node.dataset.task = t.id;
+        node.setAttribute("draggable", "true");
+
+        const head = el("div", "task-head");
+        const cb = el("div", "cbwrap");
+        const box = document.createElement("input");
+        box.type = "checkbox"; box.checked = st.done;
+        box.addEventListener("change", () => toggleDone(t.id, box.checked));
+        cb.append(box); head.append(cb);
+
+        const body = el("div", "task-body");
+
+        const title = el("div", "title");
+        // The chevron leads the row, so the fold state of a whole board reads
+        // down one column regardless of how long the titles are.
+        const chev = canFold ? el("span", "tchev", "▾") : null;
+        if (chev) title.append(chev);
+        title.append(el("span", "itemno", displayNo(b, t, index)));
+        const titleTxt = el("span", "title-txt", t.title);
+        if (folded) titleTxt.title = t.title;
+        title.append(titleTxt);
+        const pill = STATUS[t.status];
+        if (pill) title.append(el("span", "pill " + pill[0], pill[1]));
+        if (t.due) {
+          const d = el("span", "due " + dueClass(t.due, st.done), "📅 " + shortDate(t.due));
+          d.title = (st.done ? "Was due " : "Due ") + longDate(t.due) + " — click for the calendar";
+          d.addEventListener("click", (ev) => { ev.stopPropagation(); openCalendar(t.due); });
+          title.append(d);
+        }
+
+        if (folded) {
+          const more = el("span", "tmore", st.notes ? "📝 ⋯" : "⋯");
+          more.title = "Folded away: " + hidden.join(", ");
+          title.append(more);
+        }
+        if (canFold) {
+          // The chevron, the title and the badge are all the same control —
+          // the row is the target, not a 10px triangle.
+          const flip = (ev) => { ev.stopPropagation(); toggleFold(t.id); };
+          chev.addEventListener("click", flip);
+          titleTxt.addEventListener("click", flip);
+          if (folded) title.querySelector(".tmore").addEventListener("click", flip);
+        }
+
+        const acts = el("div", "task-acts");
+        const mk = (label, hint, fn, cls) => {
+          const x = el("button", "iact" + (cls ? " " + cls : ""), label);
+          x.type = "button"; x.title = hint;
+          x.addEventListener("click", (ev) => { ev.stopPropagation(); fn(); });
+          return x;
+        };
+        acts.append(mk("⠿", "Drag to reorder or move", () => {}, "grip"));
+        acts.append(mk("✎", "Edit this task", () => openTaskEditor(t.id)));
+        acts.append(mk(t.archived ? "⤺" : "🗄", t.archived ? "Restore" : "Archive (never deleted)", () => archiveTask(t.id, !t.archived)));
+        title.append(acts);
+        body.append(title);
+
+        if (t.std && t.std.length) {
+          const c = el("div", "clauses");
+          t.std.forEach((x) => c.append(el("span", "chip " + (SCHEME_CLS[x.scheme] || "c-other"), schemeLabel(x))));
+          body.append(c);
+        }
+        if (t.detail) body.append(el("div", "detail", t.detail));
+
+        if (t.links && t.links.length) {
+          const l = el("div", "links");
+          t.links.forEach((k) => {
+            const a = el("a", k.kind === "doc" ? "doc" : k.kind === "task" ? "task" : "chat");
+            a.append(el("span", null, k.kind === "doc" ? "📄" : k.kind === "task" ? "🔗" : "💬"), el("span", null, k.label));
+            a.title = k.url;
+            a.addEventListener("click", (ev) => { ev.preventDefault(); followLink(k.url); });
+            l.append(a);
+          });
+          body.append(l);
+        }
+
+        const toggle = el("button", "notes-toggle", st.notes ? "📝 Notes (saved) ▾" : "➕ Add note");
+        toggle.type = "button";
+        const area = el("textarea", "note" + (st.notes ? "" : " hidden"));
+        area.placeholder = "Your notes for this task…";
+        area.value = st.notes;
+        toggle.addEventListener("click", () => {
+          area.classList.toggle("hidden");
+          if (!area.classList.contains("hidden")) area.focus();
+        });
+        area.addEventListener("input", () => onNote(t.id, area.value, node, toggle));
+        body.append(toggle, area);
+
+        head.append(body);
+        node.append(head);
+        return node;
+      }
+
+      function renderBoard() {
+        const b = board();
+        state.boardId = b ? b.id : null;
+        renderHeading(b);
+        renderKpis(b);
+
+        const wrap = byId("board");
+        wrap.innerHTML = "";
+        if (!b) {
+          const e = el("div", "empty-state");
+          e.append(el("span", "big", "🗒"), el("span", "msg", "No boards yet. Use ＋ in the header to create one."));
+          wrap.append(e);
+          return;
+        }
+
+        const sections = live(b.sections);
+        let shown = 0;
+
+        sections.forEach((sec) => {
+          const secEl = el("div", "section");
+          secEl.dataset.section = sec.id;
+          const named = !!sec.title;
+          const collapsed = named && !!state.st.view.collapsed[sec.id];
+          if (collapsed) secEl.classList.add("collapsed");
+
+          const rows = live(sec.tasks);
+          const visible = rows.filter(passesFilter);
+
+          if (named) {
+            const h = el("h2");
+            h.append(el("span", null, sec.title));
+            h.append(el("span", "count", `${rows.filter((t) => isDone(t.id)).length}/${rows.length}`));
+
+            const ren = el("button", "secbtn", "rename");
+            ren.type = "button";
+            ren.addEventListener("click", (ev) => { ev.stopPropagation(); openSectionEditor(sec); });
+            h.append(ren);
+
+            const arc = el("button", "secbtn", sec.archived ? "restore" : "archive");
+            arc.type = "button";
+            arc.addEventListener("click", async (ev) => {
+              ev.stopPropagation();
+              await call("archive_section", { id: sec.id, archived: !sec.archived });
+              await reload(); flash(sec.archived ? "Section restored" : "Section archived");
+            });
+            h.append(arc);
+
+            h.append(el("span", "chev", "▾"));
+            h.addEventListener("click", () => {
+              setCollapsed(sec.id, !state.st.view.collapsed[sec.id]);
+              saveView(); renderBoard();
+            });
+            secEl.append(h);
+          }
+
+          const list = el("div", "tasks");
+          list.dataset.section = sec.id;
+          visible.forEach((t) => list.append(taskEl(b, t, rows.indexOf(t))));
+          shown += visible.length;
+
+          if (!visible.length) {
+            const hint = el("div", "sb-empty", rows.length ? "Nothing here matches the filter." : "No tasks yet.");
+            list.append(hint);
+          }
+          secEl.append(list);
+          wrap.append(secEl);
+        });
+
+        if (!shown && sections.length) {
+          const e = el("div", "empty-state");
+          e.append(el("span", "big", "∅"), el("span", "msg", "Nothing on this board matches the filter."));
+          wrap.append(e);
+        }
+        const foldable = boardTasks().filter(canFoldTask).length;
+        byId("headlines").disabled = !foldable;
+        byId("headlines").classList.toggle("active", headlinesOn());
+        if (!foldable) byId("headlines").title = "Nothing to fold — every task on this board is a title on its own";
+
+        // Collapse all acts on section *headers*, so it only means anything on
+        // a board that has named sections. A board with the default single
+        // unnamed section has nothing to collapse — so the button isn't there,
+        // rather than sitting in the toolbar doing nothing when pressed.
+        byId("collapseAll").style.display = sections.some((sec) => sec.title) ? "" : "none";
+        renderRail();
+      }
+
+      // ---- Mutations ----
+      async function toggleDone(id, done) {
+        const cur = ts(id);
+        flash("Saving…");
+        const stamp = await call("save_task_state", { id, done, notes: cur.notes });
+        state.st.tasks[id] = { done, notes: cur.notes, updated: stamp };
+        flash("Saved · " + new Date().toLocaleTimeString());
+        renderBoard();
+      }
+
+      const noteTimers = new Map();
+      function onNote(id, value, node, toggle) {
+        const cur = ts(id);
+        state.st.tasks[id] = { done: cur.done, notes: value, updated: cur.updated };
+        node.classList.toggle("has-note", !!value);
+        toggle.textContent = value ? "📝 Notes (saved) ▾" : "➕ Add note";
+        flash("Saving…");
+        clearTimeout(noteTimers.get(id));
+        noteTimers.set(id, setTimeout(async () => {
+          const stamp = await call("save_task_state", { id, done: cur.done, notes: value });
+          state.st.tasks[id].updated = stamp;
+          flash("Saved · " + new Date().toLocaleTimeString());
+          renderRail();
+        }, 400));
+      }
+
+      async function archiveTask(id, archived) {
+        await call("archive_task", { id, archived });
+        await reload();
+        flash(archived ? "Task archived — nothing is deleted" : "Task restored");
+      }
+
+      function openBoard(id) {
+        state.boardId = id;
+        setView("board");
+        saveView();
+        renderBoard();
+      }
+
+      // ---- Cross-board links: 2do://task/<id> and 2do://board/<id> ----
+      function followLink(url) {
+        const m = /^2do:\/\/(task|board)\/(.+)$/.exec(url || "");
+        if (!m) { invoke("open_path", { path: url }).catch((e) => flash("⚠ " + e, true)); return; }
+        if (m[1] === "board") { openBoard(m[2]); return; }
+        const hit = findTask(m[2]);
+        if (!hit) { flash("⚠ that task no longer exists", true); return; }
+        openBoard(hit.board.id);
+        // Un-collapse the section, unfold the task itself and clear the filter,
+        // so the target is not just on screen but readable.
+        setCollapsed(hit.section.id, false);
+        setCollapsed(hit.task.id, false);
+        state.filter = "all"; syncFilterButtons(); saveView(); renderBoard();
+        requestAnimationFrame(() => {
+          const node = document.querySelector(`.task[data-task="${CSS.escape(m[2])}"]`);
+          if (!node) return;
+          node.scrollIntoView({ block: "center", behavior: "smooth" });
+          node.classList.add("flash");
+          setTimeout(() => node.classList.remove("flash"), 1600);
+        });
+      }
+
+      // ---- Modal shell ----
+      const veil = byId("veil");
+      const modal = byId("modal");
+      let onEscape = null;
+
+      // A modal that changes something live (the theme maker's preview) leaves
+      // a cleanup here, so every way of closing it — Cancel, Esc, a click on
+      // the veil — puts things back.
+      let modalCleanup = null;
+      function closeModal() {
+        veil.classList.remove("show"); modal.innerHTML = ""; onEscape = null;
+        if (modalCleanup) { const f = modalCleanup; modalCleanup = null; f(); }
+      }
+      veil.addEventListener("click", (ev) => { if (ev.target === veil) closeModal(); });
+
+      function openModal({ title, sub, body, actions, wide }) {
+        modal.className = "modal" + (wide ? " wide" : "");
+        modal.innerHTML = "";
+        const head = el("div", "m-head");
+        head.append(el("h3", null, title));
+        if (sub) head.append(el("span", "m-sub", sub));
+        modal.append(head);
+
+        const bodyEl = el("div", "m-body");
+        bodyEl.append(body);
+        modal.append(bodyEl);
+
+        const foot = el("div", "m-foot");
+        (actions || []).forEach((a) => {
+          if (a === "spacer") { foot.append(el("span", "spacer")); return; }
+          const btn = el("button", "mbtn" + (a.cls ? " " + a.cls : ""), a.label);
+          btn.type = "button";
+          btn.addEventListener("click", a.fn);
+          foot.append(btn);
+        });
+        modal.append(foot);
+        veil.classList.add("show");
+        onEscape = closeModal;
+        const first = bodyEl.querySelector("input, textarea, select");
+        if (first) first.focus();
+      }
+
+      function field(label, node, hint) {
+        const f = el("div", "fld");
+        f.append(el("label", null, label), node);
+        if (hint) f.append(el("div", "hint", hint));
+        return f;
+      }
+      function input(value, mono) {
+        const i = document.createElement("input");
+        i.type = "text"; i.value = value || "";
+        if (mono) i.style.fontFamily = '"IBM Plex Mono", monospace';
+        return i;
+      }
+      function textarea(value, rows) {
+        const t = document.createElement("textarea");
+        t.value = value || "";
+        if (rows) t.rows = rows;
+        return t;
+      }
+      function select(options, value) {
+        const s = document.createElement("select");
+        options.forEach(([v, label]) => {
+          const o = document.createElement("option");
+          o.value = v; o.textContent = label;
+          if (v === value) o.selected = true;
+          s.append(o);
+        });
+        return s;
+      }
+
+      function confirmAction(title, message, confirmLabel, fn) {
+        const body = el("div");
+        body.append(el("p", "m-msg", message));
+        openModal({
+          title,
+          body,
+          actions: [
+            "spacer",
+            { label: "Cancel", fn: closeModal },
+            { label: confirmLabel, cls: "danger", fn: async () => { closeModal(); await fn(); } },
+          ],
+        });
+      }
+
+      // ---- Board editor ----
+      function openBoardEditor(b) {
+        const isNew = !b;
+        const title = input(b ? b.title : "");
+        const no = input(b ? b.no || "" : "", true);
+        const desc = textarea(b ? b.desc : "", 4);
+
+        const body = el("div");
+        body.append(field("Title", title));
+        body.append(field("Number", no, "The short prefix used in task numbers — “8” gives 8.1, 8.2. “X” gives X.1. Leave blank for none."));
+        body.append(field("Description", desc));
+
+        // Moving a board to another project carries its tasks' ticks and
+        // notes across between the two projects' state files.
+        const others = (state.projects || []).filter((p) => !p.archived);
+        const move = !isNew && others.length > 1
+          ? select(others.map((p) => [p.id, p.title]), state.projectId)
+          : null;
+        if (move) body.append(field("Project", move,
+          "Moving the board takes its tasks with it, ids and progress intact."));
+
+        const actions = ["spacer", { label: "Cancel", fn: closeModal }];
+        if (!isNew) {
+          actions.splice(0, 0, {
+            label: b.archived ? "Restore board" : "Archive board",
+            cls: "danger",
+            fn: () => confirmAction(
+              b.archived ? "Restore this board?" : "Archive this board?",
+              b.archived
+                ? `“${b.title}” will be listed again.`
+                : `“${b.title}” will be hidden from the rail. Nothing is deleted — the board, its tasks and all their ticks and notes stay in the store, and the Archived button brings them back.`,
+              b.archived ? "Restore" : "Archive",
+              async () => {
+                await call("archive_board", { id: b.id, archived: !b.archived });
+                await reload(); flash(b.archived ? "Board restored" : "Board archived");
+              }
+            ),
+          });
+        }
+        actions.push({
+          label: isNew ? "Create board" : "Save",
+          cls: "go",
+          fn: async () => {
+            const t = title.value.trim();
+            if (!t) { flash("⚠ a board needs a title", true); return; }
+            if (isNew) {
+              const made = await call("create_board", { title: t, desc: desc.value, no: no.value.trim() || null });
+              closeModal(); await reload(); openBoard(made.id); flash("Board created");
+            } else {
+              await call("update_board", { id: b.id, title: t, desc: desc.value, no: no.value.trim() });
+              const moved = move && move.value !== state.projectId;
+              if (moved) await call("move_board", { id: b.id, projectId: move.value, index: null });
+              closeModal(); await reload(); await refreshFooter();
+              flash(moved ? "Board moved to another project" : "Board saved");
+            }
+          },
+        });
+
+        openModal({ title: isNew ? "New board" : "Edit board", sub: isNew ? "" : b.id, body, actions });
+      }
+
+      // ---- Section editor ----
+      function openSectionEditor(sec, boardId) {
+        const isNew = !sec;
+        const title = input(sec ? sec.title : "");
+        const body = el("div");
+        body.append(field("Section title", title,
+          "Leave blank for an unnamed section — it renders flat, with no header or collapse control. Name it and the collapsible grouping appears."));
+
+        // Moving a section carries its tasks with it, ids and progress intact.
+        const home = sec ? state.ws.boards.find((b) => b.sections.some((s) => s.id === sec.id)) : null;
+        const move = isNew ? null : select(
+          state.ws.boards.filter((b) => !b.archived).map((b) => [b.id, `${b.no ? b.no + " · " : ""}${b.title}`]),
+          home ? home.id : boardId);
+        if (move) body.append(field("Board", move, "Moving the section takes its tasks along — every id, tick and note travels with them."));
+
+        openModal({
+          title: isNew ? "New section" : "Edit section",
+          sub: isNew ? "" : sec.id,
+          body,
+          actions: ["spacer", { label: "Cancel", fn: closeModal }, {
+            label: isNew ? "Add section" : "Save", cls: "go",
+            fn: async () => {
+              if (isNew) {
+                await call("create_section", { boardId, title: title.value });
+              } else {
+                await call("update_section", { id: sec.id, title: title.value });
+                if (home && move.value !== home.id) await call("move_section", { id: sec.id, boardId: move.value, index: null });
+              }
+              closeModal(); await reload(); flash(isNew ? "Section added" : "Section saved");
+            },
+          }],
+        });
+      }
+
+      // ---- Task editor ----
+      function openTaskEditor(id) {
+        const hit = findTask(id);
+        if (!hit) return;
+        const t = hit.task;
+
+        const title = input(t.title);
+        const detail = textarea(t.detail, 7);
+        const status = select([["ready", "Ready / done-able"], ["progress", "In progress"], ["blocked", "Blocked"]], t.status);
+        const no = input(t.no || "", true);
+        const due = dateInput(t.due);
+
+        // Clauses — repeatable scheme + clause rows.
+        const clauseWrap = el("div");
+        const addClause = (c) => {
+          const row = el("div", "row2");
+          const scheme = select([["9001", "ISO 9001"], ["27001", "ISO 27001"], ["other", "Other"]], c ? c.scheme : "9001");
+          const clause = input(c ? c.clause : "");
+          clause.placeholder = "Cl.10.2 / A.5.24";
+          const rm = el("button", "rmbtn", "×"); rm.type = "button";
+          rm.addEventListener("click", () => row.remove());
+          row.append(scheme, clause, rm);
+          clauseWrap.append(row);
+        };
+        (t.std || []).forEach(addClause);
+
+        // Links — kind + label + url, including in-app task links.
+        const linkWrap = el("div");
+        const addLink = (k) => {
+          const row = el("div", "row3");
+          const kind = select([["chat", "Chat"], ["doc", "Doc"], ["task", "Task"]], k ? k.kind : "doc");
+          const label = input(k ? k.label : ""); label.placeholder = "Label";
+          const url = input(k ? k.url : "", true); url.placeholder = "https://… · file:///… · 2do://task/<id>";
+          const rm = el("button", "rmbtn", "×"); rm.type = "button";
+          rm.addEventListener("click", () => row.remove());
+          row.append(kind, label, url, rm);
+          linkWrap.append(row);
+        };
+        (t.links || []).forEach(addLink);
+
+        // Move: pick any section on any board. The id never changes, so the
+        // task carries its ticks and notes with it.
+        const moveOpts = [];
+        state.ws.boards.filter((b) => !b.archived).forEach((b) => {
+          b.sections.filter((s) => !s.archived).forEach((s) => {
+            moveOpts.push([s.id, `${b.no ? b.no + " · " : ""}${b.title}${s.title ? " › " + s.title : ""}`]);
+          });
+        });
+        const move = select(moveOpts, hit.section.id);
+
+        const body = el("div");
+        body.append(field("Title", title));
+        body.append(field("Status", status));
+        body.append(field("Due date", dateRow(due), "Optional. Dated tasks appear on the Calendar (⌘⇧C)."));
+        body.append(field("Detail", detail));
+
+        const cf = el("div", "fld");
+        cf.append(el("label", null, "ISO clauses"), clauseWrap);
+        const cAdd = el("button", "addbtn", "＋ clause"); cAdd.type = "button";
+        cAdd.addEventListener("click", () => addClause(null));
+        cf.append(cAdd);
+        body.append(cf);
+
+        const lf = el("div", "fld");
+        lf.append(el("label", null, "Links"), linkWrap);
+        const lAdd = el("button", "addbtn", "＋ link"); lAdd.type = "button";
+        lAdd.addEventListener("click", () => addLink(null));
+        lf.append(lAdd, el("div", "hint", "Use kind “Task” with 2do://task/<id> to link across boards — clicking it jumps straight to that task."));
+        body.append(lf);
+
+        body.append(field("Board / section", move, "Moving keeps the task's id, so its ticks and notes travel with it."));
+        body.append(field("Number override", no, "Normally left blank — the number is derived from the board prefix and position."));
+
+        openModal({
+          title: "Edit task",
+          sub: t.id,
+          wide: true,
+          body,
+          actions: [
+            {
+              label: t.archived ? "Restore task" : "Archive task",
+              cls: "danger",
+              fn: () => { closeModal(); archiveTask(t.id, !t.archived); },
+            },
+            "spacer",
+            { label: "Cancel", fn: closeModal },
+            {
+              label: "Save", cls: "go",
+              fn: async () => {
+                const v = title.value.trim();
+                if (!v) { flash("⚠ a task needs a title", true); return; }
+                const std = [...clauseWrap.querySelectorAll(".row2")]
+                  .map((r) => ({ scheme: r.children[0].value, clause: r.children[1].value.trim() }))
+                  .filter((c) => c.clause);
+                const links = [...linkWrap.querySelectorAll(".row3")]
+                  .map((r) => ({ kind: r.children[0].value, label: r.children[1].value.trim(), url: r.children[2].value.trim() }))
+                  .filter((k) => k.url && k.label);
+                await call("update_task", {
+                  id: t.id, title: v, detail: detail.value, status: status.value,
+                  std, links, no: no.value.trim(), due: due.value || "",
+                });
+                if (move.value !== hit.section.id) await call("move_task", { id: t.id, sectionId: move.value, index: null });
+                closeModal(); await reload(); flash("Task saved");
+              },
+            },
+          ],
+        });
+      }
+
+      function openNewTask() {
+        const b = board();
+        if (!b) { flash("⚠ create a board first", true); return; }
+        const sections = b.sections.filter((s) => !s.archived);
+        if (!sections.length) { flash("⚠ this board has no section to add to", true); return; }
+
+        const title = input("");
+        const where = select(sections.map((s) => [s.id, s.title || "(unnamed section)"]), sections[0].id);
+        const body = el("div");
+        body.append(field("Task title", title));
+        if (sections.length > 1) body.append(field("Section", where));
+
+        openModal({
+          title: "New task", body,
+          actions: ["spacer", { label: "Cancel", fn: closeModal }, {
+            label: "Add task", cls: "go",
+            fn: async () => {
+              const v = title.value.trim();
+              if (!v) { flash("⚠ a task needs a title", true); return; }
+              const made = await call("create_task", { sectionId: where.value, title: v });
+              closeModal(); await reload(); flash("Task added"); openTaskEditor(made.id);
+            },
+          }],
+        });
+      }
+
+      // ---- Drag & drop: reorder tasks within / across sections, boards in the rail ----
+      let drag = null;
+
+      byId("board").addEventListener("dragstart", (ev) => {
+        const node = ev.target.closest(".task");
+        if (!node) return;
+        drag = { kind: "task", id: node.dataset.task };
+        node.classList.add("dragging");
+        ev.dataTransfer.effectAllowed = "move";
+        ev.dataTransfer.setData("text/plain", node.dataset.task);
+      });
+      byId("board").addEventListener("dragend", () => {
+        document.querySelectorAll(".dragging, .drop-before, .drop-target")
+          .forEach((n) => n.classList.remove("dragging", "drop-before", "drop-target"));
+        drag = null;
+      });
+      byId("board").addEventListener("dragover", (ev) => {
+        if (!drag || drag.kind !== "task") return;
+        ev.preventDefault();
+        ev.dataTransfer.dropEffect = "move";
+        document.querySelectorAll(".drop-before, .drop-target").forEach((n) => n.classList.remove("drop-before", "drop-target"));
+        const over = ev.target.closest(".task");
+        if (over && over.dataset.task !== drag.id) { over.classList.add("drop-before"); return; }
+        const list = ev.target.closest(".tasks");
+        if (list) list.classList.add("drop-target");
+      });
+      byId("board").addEventListener("drop", async (ev) => {
+        if (!drag || drag.kind !== "task") return;
+        ev.preventDefault();
+        const over = ev.target.closest(".task");
+        const list = ev.target.closest(".tasks");
+        if (!list) return;
+        const sectionId = list.dataset.section;
+        const sec = state.ws.boards.flatMap((b) => b.sections).find((s) => s.id === sectionId);
+        if (!sec) return;
+        let index = sec.tasks.length;
+        if (over && over.dataset.task !== drag.id) {
+          const target = sec.tasks.findIndex((t) => t.id === over.dataset.task);
+          if (target >= 0) index = target;
+        }
+        const id = drag.id;
+        drag = null;
+        await call("move_task", { id, sectionId, index });
+        await reload();
+        flash("Task moved");
+      });
+
+      const rail = byId("rail");
+      rail.addEventListener("dragstart", (ev) => {
+        const node = ev.target.closest(".src");
+        if (!node) return;
+        drag = { kind: "board", id: node.dataset.board };
+        node.classList.add("dragging");
+        ev.dataTransfer.effectAllowed = "move";
+        ev.dataTransfer.setData("text/plain", node.dataset.board);
+      });
+      rail.addEventListener("dragend", () => {
+        rail.querySelectorAll(".dragging, .drop-before").forEach((n) => n.classList.remove("dragging", "drop-before"));
+        drag = null;
+      });
+      rail.addEventListener("dragover", (ev) => {
+        if (!drag || drag.kind !== "board") return;
+        ev.preventDefault();
+        rail.querySelectorAll(".drop-before").forEach((n) => n.classList.remove("drop-before"));
+        const over = ev.target.closest(".src");
+        if (over && over.dataset.board !== drag.id) over.classList.add("drop-before");
+      });
+      rail.addEventListener("drop", async (ev) => {
+        if (!drag || drag.kind !== "board") return;
+        ev.preventDefault();
+        const over = ev.target.closest(".src");
+        const ids = boards().map((b) => b.id);
+        const from = ids.indexOf(drag.id);
+        if (from < 0) return;
+        ids.splice(from, 1);
+        const at = over ? ids.indexOf(over.dataset.board) : ids.length;
+        ids.splice(at < 0 ? ids.length : at, 0, drag.id);
+        drag = null;
+        await call("reorder", { kind: "board", parent: null, ids });
+        await reload();
+        flash("Boards reordered");
+      });
+
+      // ---- Filtering (the toolbar buttons and the KPI cards drive the same state) ----
+      function syncFilterButtons() {
+        document.querySelectorAll(".tbtn[data-filter]").forEach((b) =>
+          b.classList.toggle("active", b.dataset.filter === state.filter));
+        document.querySelectorAll(".card[data-filter]").forEach((c) =>
+          c.classList.toggle("on", c.dataset.filter === state.filter));
+      }
+      function setFilter(f) {
+        state.filter = f;
+        syncFilterButtons(); saveView(); renderBoard();
+      }
+      document.querySelectorAll(".tbtn[data-filter]").forEach((b) =>
+        b.addEventListener("click", () => setFilter(b.dataset.filter)));
+      // A card shows a number and filters to it. Clicking the one already
+      // active returns to All — otherwise "Blocked: 0" would be a dead end.
+      document.querySelectorAll(".card[data-filter]").forEach((c) =>
+        c.addEventListener("click", () => {
+          const f = c.dataset.filter;
+          setFilter(f !== "all" && f === state.filter ? "all" : f);
+        }));
+
+      // Expand all is the one "show me everything" button: sections open and
+      // tasks unfolded, since a task folded inside an open section is still
+      // something the user asked to see.
+      byId("expandAll").addEventListener("click", () => {
+        const b = board(); if (!b) return;
+        b.sections.forEach((s) => setCollapsed(s.id, false));
+        boardTasks().forEach((t) => setCollapsed(t.id, false));
+        saveView(); renderBoard();
+      });
+      byId("collapseAll").addEventListener("click", () => {
+        const b = board(); if (!b) return;
+        b.sections.forEach((s) => { if (s.title) setCollapsed(s.id, true); });
+        saveView(); renderBoard();
+      });
+      byId("headlines").addEventListener("click", () => foldAllTasks(!headlinesOn()));
+      byId("addBoard").addEventListener("click", () => openBoardEditor(null));
+      byId("editBoard").addEventListener("click", () => { const b = board(); if (b) openBoardEditor(b); });
+      byId("addSection").addEventListener("click", () => { const b = board(); if (b) openSectionEditor(null, b.id); });
+      byId("addTask").addEventListener("click", openNewTask);
+      byId("showArch").addEventListener("click", () => {
+        state.showArchived = !state.showArchived;
+        byId("showArch").classList.toggle("active", state.showArchived);
+        renderBoard();
+        if (state.view === "calendar") renderCalendar();
+      });
+
+      // ---- Exports ----
+      async function runExport(cmd, what, args) {
+        flash("Exporting…");
+        const res = await call(cmd, args || {});
+        flash(`${what} written`);
+        const body = el("div");
+        body.append(el("p", "m-msg", `${what} written to:`));
+        const p = el("div", "fld mono");
+        p.append(input(res.path, true));
+        p.querySelector("input").readOnly = true;
+        body.append(p);
+        openModal({
+          title: "Export complete", body,
+          actions: ["spacer",
+            { label: revealLabel(), fn: () => { invoke("reveal_in_finder", { path: res.path }); closeModal(); } },
+            { label: "Done", cls: "go", fn: closeModal }],
+        });
+      }
+      byId("expNotes").addEventListener("click", () => runExport("export_notes", "Notes export"));
+      byId("expMd").addEventListener("click", () => runExport("export_markdown", "Markdown hand-off"));
+
+      // ---- Updates (from GitHub Releases, as in Fathom) ----------------------
+      // A quiet check once a day, a card above the board when there is a new
+      // version, and Help → Check for Updates… on demand. Installing
+      // downloads the signed build, verifies it, swaps it in and relaunches.
+      // The store lives outside the app, so an update never touches it.
+      const RELEASES = "https://github.com/jarope/2do/releases";
+      const DAY = 24 * 3600 * 1000;
+      const ls = { get: (k, d) => { try { return localStorage.getItem(k) ?? d; } catch { return d; } },
+                   set: (k, v) => { try { localStorage.setItem(k, String(v)); } catch {} } };
+
+      function updCard(title, sub) {
+        const host = byId("updates");
+        host.innerHTML = "";
+        const n = el("div", "notice upd");
+        n.append(el("span", "ic", "⬆"));
+        const txt = el("div", "txt");
+        txt.append(el("div", "ttl", title));
+        const det = el("div", "det", sub || "");
+        txt.append(det);
+        const x = el("button", "x", "✕"); x.type = "button"; x.title = "Later";
+        const close = () => { host.innerHTML = ""; host.classList.remove("show"); };
+        x.addEventListener("click", close);
+        n.append(txt, x);
+        host.append(n); host.classList.add("show");
+        return { txt, det, close };
+      }
+
+      async function checkForUpdates(manual) {
+        let found;
+        try { found = await invoke("update_check"); }
+        catch (e) { if (manual) flash("⚠ " + e, true); return; }
+        ls.set("2do-update-checked", Date.now());
+        if (!found) { if (manual) flash(`2DO ${prefs?.version || ""} is up to date`); return; }
+        if (!manual && ls.get("2do-update-skip", "") === found.version) return;
+        const c = updCard(`2DO ${found.version} is available`, `You have ${found.current}. Your tasks are kept — the store lives outside the app.`);
+        if (found.notes) { const nt = el("div", "det", found.notes.slice(0, 600)); nt.style.whiteSpace = "pre-wrap"; c.txt.append(nt); }
+        const bar = el("div", "upd-bar"); bar.append(el("i")); bar.hidden = true;
+        const btns = el("div", "upd-btns");
+        const skip = el("button", "mbtn sm", "Skip This Version"); skip.type = "button";
+        skip.addEventListener("click", () => { ls.set("2do-update-skip", found.version); c.close(); });
+        const go = el("button", "mbtn sm go", "Install & Relaunch"); go.type = "button";
+        go.addEventListener("click", async () => {
+          go.disabled = skip.disabled = true; go.textContent = "Downloading…"; bar.hidden = false;
+          const off = T?.event ? await T.event.listen("update-progress", (e) => {
+            const { done, total } = e.payload;
+            if (total) bar.firstChild.style.width = Math.min(100, (done / total) * 100) + "%";
+          }) : null;
+          try { await invoke("update_install"); } // relaunches on success
+          catch (e) { c.det.textContent = "⚠ " + e; go.disabled = skip.disabled = false; go.textContent = "Try Again"; bar.hidden = true; }
+          if (off) off();
+        });
+        btns.append(skip, go);
+        c.txt.append(bar, btns);
+      }
+
+      /** First launch after an update: say so, with a link to what changed. */
+      function announceUpdated() {
+        const now = prefs?.version, before = ls.get("2do-last-version", "");
+        if (!now) return;
+        ls.set("2do-last-version", now);
+        if (!before || before === now) return;
+        const c = updCard(`2DO updated to ${now}`, `You were on ${before}.`);
+        const btns = el("div", "upd-btns");
+        const notes = el("button", "mbtn sm", "What's New"); notes.type = "button";
+        notes.addEventListener("click", () => { invoke("open_path", { path: `${RELEASES}/tag/v${now}` }).catch(() => {}); c.close(); });
+        btns.append(notes); c.txt.append(btns);
+        setTimeout(c.close, 20000);
+      }
+
+      function initUpdates() {
+        announceUpdated();
+        if (Date.now() - +ls.get("2do-update-checked", 0) < DAY) return;
+        setTimeout(() => checkForUpdates(false), 8000); // not during start-up
+      }
+
+      // ---- Calendar: task deadlines and project events ----------------------
+      // Dates are plain "YYYY-MM-DD" strings in the store, handled here as
+      // local calendar days — never as instants, so no timezone can move a
+      // deadline by a day. String comparison is date comparison.
+      const pad2 = (n) => String(n).padStart(2, "0");
+      const isoOf = (d) => `${d.getFullYear()}-${pad2(d.getMonth() + 1)}-${pad2(d.getDate())}`;
+      const dateOf = (iso) => { const [y, m, d] = iso.split("-").map(Number); return new Date(y, m - 1, d); };
+      const todayIso = () => isoOf(new Date());
+      const addDays = (iso, n) => { const d = dateOf(iso); d.setDate(d.getDate() + n); return isoOf(d); };
+      const shortDate = (iso) => {
+        const d = dateOf(iso);
+        const txt = d.toLocaleDateString("en-GB", { day: "numeric", month: "short" });
+        return d.getFullYear() === new Date().getFullYear() ? txt : `${txt} ${d.getFullYear()}`;
+      };
+      const longDate = (iso) => dateOf(iso).toLocaleDateString("en-GB", { weekday: "short", day: "numeric", month: "short", year: "numeric" });
+      function dueClass(due, done) {
+        if (done) return "done";
+        const today = todayIso();
+        if (due < today) return "overdue";
+        if (due === today) return "today";
+        if (due <= addDays(today, 7)) return "soon";
+        return "";
+      }
+
+      // Every dated task on the open project, with what the calendar needs to
+      // draw and follow it. Respects "Archived" the same way the boards do.
+      function datedTasks() {
+        const out = [];
+        boards().forEach((b) => live(b.sections).forEach((sec) => {
+          live(sec.tasks).forEach((t, i) => {
+            if (t.due) out.push({ kind: "task", date: t.due, task: t, board: b, no: displayNo(b, t, i), done: isDone(t.id) });
+          });
+        }));
+        return out;
+      }
+      const calEvents = () => live(state.ws.events || []);
+      const evEnd = (e) => e.end || e.date;
+
+      function itemsOn(iso, tasks, events) {
+        const evs = events.filter((e) => e.date <= iso && iso <= evEnd(e))
+          .sort((a, b) => (a.time || "").localeCompare(b.time || "") || a.title.localeCompare(b.title))
+          .map((e) => ({ kind: "event", ev: e }));
+        const due = tasks.filter((x) => x.date === iso).sort((a, b) => (a.done - b.done) || a.no.localeCompare(b.no, undefined, { numeric: true }));
+        return [...evs, ...due];
+      }
+
+      function setView(v) {
+        state.view = v;
+        document.querySelector(".main").classList.toggle("cal-mode", v === "calendar");
+        byId("calBtn").classList.toggle("active", v === "calendar");
+        if (v === "calendar") renderCalendar();
+        renderRail();
+      }
+
+      function openCalendar(iso) {
+        const d = iso ? dateOf(iso) : (state.calMonth || new Date());
+        state.calMonth = new Date(d.getFullYear(), d.getMonth(), 1);
+        setView("calendar");
+        if (iso) requestAnimationFrame(() => {
+          const cell = document.querySelector(`.cday[data-date="${iso}"]`);
+          if (cell) { cell.classList.add("flashday"); setTimeout(() => cell.classList.remove("flashday"), 1600); }
+        });
+      }
+
+      function stepMonth(n) {
+        const m = state.calMonth || new Date();
+        state.calMonth = n === 0 ? new Date(new Date().getFullYear(), new Date().getMonth(), 1)
+          : new Date(m.getFullYear(), m.getMonth() + n, 1);
+        renderCalendar();
+      }
+
+      // The rail entry's caption — the one number worth seeing from any board.
+      function renderCalCap() {
+        const cap = byId("calCap");
+        if (!cap || !state.ws) return;
+        cap.innerHTML = "";
+        const today = todayIso(), week = addDays(today, 6);
+        const tasks = datedTasks().filter((x) => !x.done);
+        const overdue = tasks.filter((x) => x.date < today).length;
+        const soon = tasks.filter((x) => x.date >= today && x.date <= week).length
+          + calEvents().filter((e) => evEnd(e) >= today && e.date <= week).length;
+        if (!overdue && !soon) { cap.append(el("span", null, datedTasks().length || calEvents().length ? "nothing this week" : "no dates yet")); return; }
+        cap.append(el("span", overdue ? "warnc" : null, overdue ? `${overdue} overdue` : ""), el("span", null, soon ? `${soon} this week` : ""));
+      }
+
+      function calChip(item) {
+        if (item.kind === "event") {
+          const e = item.ev;
+          const c = el("div", "cit event" + (e.archived ? " archived" : ""), (e.time ? e.time + " " : "") + e.title);
+          c.title = `${e.title}${e.time ? " · " + e.time : ""}\n${e.end ? longDate(e.date) + " → " + longDate(e.end) : longDate(e.date)}${e.detail ? "\n\n" + e.detail : ""}`;
+          c.addEventListener("click", (ev) => { ev.stopPropagation(); openEventEditor(e); });
+          return c;
+        }
+        const t = item.task;
+        const cls = item.done ? "done" : item.date < todayIso() ? "overdue" : t.status === "blocked" ? "blocked" : "";
+        const c = el("div", "cit task " + cls + (t.archived ? " archived" : ""), `${item.no} ${t.title}`);
+        c.title = `${item.board.title} · ${item.no}\n${t.title}\nDue ${longDate(item.date)}${item.done ? " — done" : ""}${t.status === "blocked" ? " — blocked" : ""}`;
+        c.addEventListener("click", (ev) => { ev.stopPropagation(); followLink("2do://task/" + t.id); });
+        return c;
+      }
+
+      function renderCalendar() {
+        if (!state.ws) return;
+        if (!state.calMonth) { const n = new Date(); state.calMonth = new Date(n.getFullYear(), n.getMonth(), 1); }
+        const first = state.calMonth;
+        byId("calTitle").textContent = first.toLocaleDateString("en-GB", { month: "long", year: "numeric" });
+
+        const tasks = datedTasks(), events = calEvents();
+        const today = todayIso();
+        const offset = (first.getDay() + 6) % 7; // Monday-first
+        const days = new Date(first.getFullYear(), first.getMonth() + 1, 0).getDate();
+        const weeks = Math.ceil((offset + days) / 7);
+
+        const grid = byId("calGrid");
+        grid.innerHTML = "";
+        grid.style.gridTemplateRows = `auto repeat(${weeks}, minmax(86px, 1fr))`;
+        ["Mon", "Tue", "Wed", "Thu", "Fri", "Sat", "Sun"].forEach((d) => grid.append(el("div", "cal-dow", d)));
+
+        const MAX = 4;
+        for (let i = 0; i < weeks * 7; i++) {
+          const d = new Date(first.getFullYear(), first.getMonth(), 1 - offset + i);
+          const iso = isoOf(d);
+          const cell = el("div", "cday" + (d.getMonth() !== first.getMonth() ? " other" : "")
+            + (iso === today ? " today" : "") + (i % 7 >= 5 ? " wkend" : ""));
+          cell.dataset.date = iso;
+          const num = el("div", "dnum");
+          num.append(el("b", null, String(d.getDate())), el("span", "add", "＋"));
+          cell.append(num);
+          const items = itemsOn(iso, tasks, events);
+          items.slice(0, items.length > MAX ? MAX - 1 : MAX).forEach((it) => cell.append(calChip(it)));
+          if (items.length > MAX) {
+            const more = el("div", "cmore", `+${items.length - (MAX - 1)} more`);
+            more.addEventListener("click", (ev) => { ev.stopPropagation(); openDayModal(iso); });
+            cell.append(more);
+          }
+          cell.title = "Click to add an event on " + longDate(iso);
+          cell.addEventListener("click", () => openEventEditor(null, iso));
+          grid.append(cell);
+        }
+        renderAgenda(tasks, events);
+      }
+
+      // Beside the month: what is late, and what is coming. The grid answers
+      // "when", this answers "what next".
+      function renderAgenda(tasks, events) {
+        const side = byId("calSide");
+        side.innerHTML = "";
+        const today = todayIso(), horizon = addDays(today, 13);
+        const row = (label, iso, title, sub, cls, fn) => {
+          const r = el("div", "agrow " + (cls || ""));
+          r.append(el("span", "ad", label));
+          const t = el("span", "at", title);
+          if (sub) t.append(el("span", "ab", sub));
+          r.append(t);
+          r.title = longDate(iso);
+          r.addEventListener("click", fn);
+          return r;
+        };
+        const taskRow = (x, cls) => row(shortDate(x.date), x.date, x.task.title, `${x.no} · ${x.board.title}${x.task.status === "blocked" ? " · blocked" : ""}`,
+          cls, () => followLink("2do://task/" + x.task.id));
+
+        const overdue = tasks.filter((x) => !x.done && x.date < today).sort((a, b) => a.date.localeCompare(b.date));
+        if (overdue.length) {
+          side.append(el("h2", "bad", `Overdue · ${overdue.length}`));
+          overdue.forEach((x) => side.append(taskRow(x, "overdue")));
+        }
+
+        side.append(el("h2", null, "Next 14 days"));
+        const upcoming = [
+          ...tasks.filter((x) => !x.done && x.date >= today && x.date <= horizon).map((x) => ({ at: x.date, x })),
+          ...events.filter((e) => evEnd(e) >= today && e.date <= horizon).map((e) => ({ at: e.date < today ? today : e.date, e })),
+        ].sort((a, b) => a.at.localeCompare(b.at) || (a.e ? -1 : 1));
+        if (!upcoming.length) side.append(el("div", "cal-empty", "Nothing due in the next fortnight."));
+        upcoming.forEach((u) => {
+          if (u.x) { side.append(taskRow(u.x, u.at === today ? "overdue" : "")); return; }
+          const e = u.e;
+          const label = u.at === today ? "Today" : shortDate(u.at);
+          side.append(row(label, u.at, (e.time ? e.time + " · " : "") + e.title,
+            e.end ? `until ${shortDate(e.end)}` : (e.detail ? e.detail.split("\n")[0] : ""), "event", () => openEventEditor(e)));
+        });
+
+        const undated = boards().flatMap((b) => allTasks(b)).filter((t) => !t.due && !isDone(t.id)).length;
+        if (undated) side.append(el("div", "cal-empty", `${undated} open task${undated === 1 ? "" : "s"} with no due date — set one in the task editor (✎).`));
+      }
+
+      function openDayModal(iso) {
+        const body = el("div");
+        const items = itemsOn(iso, datedTasks(), calEvents());
+        if (!items.length) body.append(el("p", "m-msg", "Nothing on this day."));
+        items.forEach((it) => {
+          const c = calChip(it);
+          c.style.whiteSpace = "normal"; c.style.marginBottom = "5px"; c.style.cursor = "pointer";
+          c.addEventListener("click", closeModal, { capture: true });
+          body.append(c);
+        });
+        openModal({
+          title: longDate(iso), body,
+          actions: [{ label: "＋ Event on this day", fn: () => { closeModal(); openEventEditor(null, iso); } }, "spacer",
+            { label: "Close", cls: "go", fn: closeModal }],
+        });
+      }
+
+      function dateInput(v) {
+        const i = document.createElement("input");
+        i.type = "date"; i.value = v || "";
+        return i;
+      }
+      function dateRow(inp) {
+        const r = el("div", "daterow");
+        const x = el("button", "rmbtn", "×"); x.type = "button"; x.title = "Clear";
+        x.addEventListener("click", () => { inp.value = ""; });
+        r.append(inp, x);
+        return r;
+      }
+
+      // An event is a dated thing that is not a task: an audit, a review, an
+      // external deadline. It belongs to the project, not to a board.
+      function openEventEditor(ev, iso) {
+        const isNew = !ev;
+        const title = input(ev ? ev.title : "");
+        const date = dateInput(ev ? ev.date : iso || todayIso());
+        const end = dateInput(ev ? ev.end : "");
+        const time = input(ev ? ev.time : ""); time.placeholder = "e.g. 10:00 — optional";
+        const detail = textarea(ev ? ev.detail : "", 4);
+        const body = el("div");
+        body.append(field("Title", title));
+        body.append(field("Date", dateRow(date)));
+        body.append(field("Ends", dateRow(end), "Optional — for something that runs over several days, like an audit week."));
+        body.append(field("Time", time));
+        body.append(field("Detail", detail));
+
+        const save = async () => {
+          const args = { title: title.value.trim(), date: date.value, end: end.value || "", time: time.value, detail: detail.value };
+          if (!args.title) { flash("⚠ an event needs a title", true); return; }
+          if (!args.date) { flash("⚠ an event needs a date", true); return; }
+          if (isNew) await call("create_event", args);
+          else await call("update_event", { id: ev.id, ...args });
+          const d = dateOf(args.date);
+          state.calMonth = new Date(d.getFullYear(), d.getMonth(), 1);
+          closeModal(); await reload(); flash(isNew ? "Event added" : "Event saved");
+        };
+        const actions = [];
+        if (!isNew) actions.push({
+          label: ev.archived ? "Restore event" : "Archive event", cls: "danger",
+          fn: async () => {
+            closeModal();
+            await call("archive_event", { id: ev.id, archived: !ev.archived });
+            await reload(); flash(ev.archived ? "Event restored" : "Event archived — nothing is deleted");
+          },
+        });
+        actions.push("spacer", { label: "Cancel", fn: closeModal }, { label: isNew ? "Add event" : "Save", cls: "go", fn: save });
+        openModal({ title: isNew ? "New event" : "Edit event", sub: ev ? ev.id : longDate(date.value || todayIso()), body, actions });
+      }
+
+      byId("calBtn").addEventListener("click", () => (state.view === "calendar" ? setView("board") : openCalendar()));
+      byId("calPrev").addEventListener("click", () => stepMonth(-1));
+      byId("calNext").addEventListener("click", () => stepMonth(1));
+      byId("calToday").addEventListener("click", () => stepMonth(0));
+      byId("calAdd").addEventListener("click", () => {
+        const m = state.calMonth || new Date();
+        const t = new Date();
+        const inMonth = t.getFullYear() === m.getFullYear() && t.getMonth() === m.getMonth();
+        openEventEditor(null, inMonth ? todayIso() : isoOf(m));
+      });
+
+      // ---- Keyboard ----
+      window.addEventListener("keydown", (e) => {
+        if (e.key === "Escape" && onEscape) { e.preventDefault(); onEscape(); return; }
+        if (/^(INPUT|TEXTAREA|SELECT)$/.test(document.activeElement.tagName)) return;
+        // ⌘N, ⌘E and the rest of the modifier shortcuts belong to the menu
+        // bar now — it owns them, and a second handler here would fire the
+        // same action twice. What is left is what no menu item covers.
+        // In the calendar, ← → step a month.
+        if (state.view === "calendar") {
+          if (e.key === "ArrowLeft" || e.key === "ArrowRight") { e.preventDefault(); stepMonth(e.key === "ArrowRight" ? 1 : -1); }
+          return;
+        }
+        // ↑ ↓ step through the boards in the rail.
+        if (e.key === "ArrowDown" || e.key === "ArrowUp") {
+          const ids = boards().map((b) => b.id);
+          const i = ids.indexOf(state.boardId);
+          if (i < 0) return;
+          const next = ids[e.key === "ArrowDown" ? Math.min(ids.length - 1, i + 1) : Math.max(0, i - 1)];
+          if (next !== state.boardId) { e.preventDefault(); openBoard(next); }
+        }
+      });
+
+      // ---- Projects: the level above boards ----
+      // Each project owns a folder in the store, with its own content and its
+      // own progress — which is what makes a project shareable on its own.
+      const projDrop = byId("projDrop");
+      const hideProjDrop = () => projDrop.classList.remove("show");
+      document.addEventListener("click", (ev) => {
+        if (!projDrop.contains(ev.target) && ev.target.closest("#projBtn") === null) hideProjDrop();
+      });
+      window.addEventListener("blur", hideProjDrop);
+
+      function currentProject() {
+        return (state.projects || []).find((p) => p.id === state.projectId) || null;
+      }
+
+      function renderSwitcher() {
+        const p = currentProject();
+        byId("projName").textContent = p ? p.title : "No project";
+        byId("projBtn").title = p && p.desc ? p.desc : "Switch project";
+      }
+
+      async function openProjDrop() {
+        // Re-read so the per-project rollups are current, not from last load.
+        try {
+          const list = await invoke("load_projects");
+          state.projects = list.projects;
+          state.projectId = list.current;
+        } catch (e) { /* fall back to what we have */ }
+        const live = (state.projects || []).filter((p) => !p.archived || state.showArchived);
+        projDrop.innerHTML = "";
+        projDrop.append(el("div", "pdrop-lbl", "Projects"));
+
+        live.forEach((p) => {
+          const b = el("button", "pitem" + (p.id === state.projectId ? " on" : "") + (p.archived ? " arch" : ""));
+          b.type = "button";
+          const top = el("div", "pitem-top");
+          top.append(el("span", "pitem-name", p.title), el("span", "pitem-num", `${p.done}/${p.tasks}`));
+          b.append(top);
+          const bar = el("div", "pitem-bar"); const fill = el("i");
+          fill.style.width = (p.tasks ? (p.done / p.tasks) * 100 : 0) + "%";
+          bar.append(fill); b.append(bar);
+          b.addEventListener("click", async () => {
+            hideProjDrop();
+            if (p.id === state.projectId) return;
+            await call("set_project", { id: p.id });
+            await reload();
+            await refreshFooter();
+          });
+          projDrop.append(b);
+        });
+        if (!live.length) projDrop.append(el("div", "sb-empty", "No projects yet."));
+
+        projDrop.append(el("div", "pdrop-sep"));
+        const act = (label, fn) => {
+          const a = el("button", "pdrop-act", label);
+          a.type = "button";
+          a.addEventListener("click", () => { hideProjDrop(); fn(); });
+          projDrop.append(a);
+        };
+        act("＋  New project…", () => openProjectEditor(null));
+        if (currentProject()) {
+          act("✎  Edit this project…", () => openProjectEditor(currentProject()));
+          act("↗  Share this project…", () => openShareProject(currentProject()));
+        }
+        act("↙  Import a project…", importProject);
+        act("⧉  " + revealLabel() + " — templates folder", () => {
+          if (storePaths) invoke("reveal_in_finder", { path: storePaths.templates });
+        });
+
+        // Anchor under the switcher, clamped to the window.
+        const r = byId("projBtn").getBoundingClientRect();
+        projDrop.classList.add("show");
+        const w = projDrop.offsetWidth || 280, h = projDrop.offsetHeight || 300;
+        projDrop.style.left = Math.min(r.left, window.innerWidth - w - 10) + "px";
+        projDrop.style.top = Math.min(r.bottom + 6, window.innerHeight - h - 10) + "px";
+      }
+      byId("projBtn").addEventListener("click", (ev) => {
+        ev.stopPropagation();
+        projDrop.classList.contains("show") ? hideProjDrop() : openProjDrop();
+      });
+      byId("addProject").addEventListener("click", () => openProjectEditor(null));
+
+      function openProjectEditor(p) {
+        const isNew = !p;
+        const title = input(p ? p.title : "");
+        const desc = textarea(p ? p.desc : "", 3);
+        const body = el("div");
+        body.append(field("Project title", title));
+        body.append(field("Description", desc));
+        if (isNew) body.append(el("div", "hint",
+          "A new project gets its own folder in the store, with its own tasks.json, state.json and backups. "
+          + "It is built from _templates/tasks.json — edit that file to change what a new project starts as."));
+
+        const actions = ["spacer", { label: "Cancel", fn: closeModal }];
+        if (!isNew) {
+          actions.splice(0, 0, {
+            label: p.archived ? "Restore project" : "Archive project",
+            cls: "danger",
+            fn: () => confirmAction(
+              p.archived ? "Restore this project?" : "Archive this project?",
+              p.archived
+                ? `“${p.title}” will appear in the switcher again.`
+                : `“${p.title}” will be hidden from the switcher. Its folder stays exactly where it is — nothing is deleted, and every tick and note is kept. Turn on Archived to see it again.`,
+              p.archived ? "Restore" : "Archive",
+              async () => {
+                await call("archive_project", { id: p.id, archived: !p.archived });
+                await reload(); await refreshFooter();
+                flash(p.archived ? "Project restored" : "Project archived");
+              }
+            ),
+          });
+        }
+        actions.push({
+          label: isNew ? "Create project" : "Save", cls: "go",
+          fn: async () => {
+            const t = title.value.trim();
+            if (!t) { flash("⚠ a project needs a title", true); return; }
+            if (isNew) {
+              await call("create_project", { title: t, desc: desc.value });
+              closeModal(); await reload(); await refreshFooter(); flash("Project created");
+            } else {
+              await call("update_project", { id: p.id, title: t, desc: desc.value });
+              closeModal(); await reload(); await refreshFooter(); flash("Project saved");
+            }
+          },
+        });
+        openModal({ title: isNew ? "New project" : "Edit project", sub: isNew ? "" : p.id, body, actions });
+      }
+
+      // Sharing: content always, ticks and notes only if you say so. That
+      // choice is the reason the two are separate files.
+      function openShareProject(p) {
+        const body = el("div");
+        body.append(el("p", "m-msg",
+          `“${p.title}” will be written to a single file you can send to someone. `
+          + "They import it as a new project — it can't disturb anything they already have."));
+
+        const wrap = el("div", "fld");
+        wrap.append(el("label", null, "Include"));
+        const sel = select([
+          ["plan", "The plan only — boards, sections, tasks"],
+          ["all", "Everything — including my ticks and notes"],
+        ], "plan");
+        wrap.append(sel);
+        wrap.append(el("div", "hint",
+          "Your notes are working scaffolding and several are candid about who is blocking what — “the plan only” leaves all of that behind."));
+        body.append(wrap);
+
+        openModal({
+          title: "Share project", body,
+          actions: ["spacer", { label: "Cancel", fn: closeModal }, {
+            label: "Write the file", cls: "go",
+            fn: async () => {
+              const res = await call("share_project", { id: p.id, includeProgress: sel.value === "all" });
+              closeModal();
+              const b = el("div");
+              b.append(el("p", "m-msg", "Written to:"), pathBox(res.path));
+              openModal({
+                title: "Project shared", body: b,
+                actions: ["spacer",
+                  { label: revealLabel(), fn: () => { invoke("reveal_in_finder", { path: res.path }); closeModal(); } },
+                  { label: "Done", cls: "go", fn: closeModal }],
+              });
+            },
+          }],
+        });
+      }
+
+      async function importProject() {
+        if (!dialog) { flash("⚠ the file picker is unavailable", true); return; }
+        let picked;
+        try {
+          picked = await dialog.open({
+            multiple: false, title: "Choose a 2DO project file",
+            filters: [{ name: "2DO project", extensions: ["json"] }],
+          });
+        } catch (e) { flash("⚠ " + e, true); return; }
+        if (typeof picked !== "string") return;
+        const made = await call("import_project", { path: picked });
+        await reload(); await refreshFooter();
+        flash(`Imported “${made.title}”`);
+      }
+
+      // ---- Where the store lives ----
+      // The store defaults to the OS app-data folder, which is a poor fit if
+      // your backups follow project folders instead. It can be pointed
+      // anywhere; config.json stays behind in the app-data folder, because the
+      // pointer to the store must not travel with the store.
+      let storePaths = null;
+
+      async function refreshFooter() {
+        try { storePaths = await invoke("data_paths"); }
+        catch (e) { return; }
+
+        osKind = storePaths.platform || osKind;
+
+        byId("storePath").textContent = storePaths.dir;
+        byId("storePath").title = storePaths.tasks;
+
+        const lbl = byId("storeLbl");
+        lbl.textContent = storePaths.custom ? "custom" : "default";
+        lbl.classList.toggle("custom", storePaths.custom);
+        lbl.title = storePaths.custom
+          ? "The store is in a folder you chose. Settings stay in " + storePaths.config
+          : "The store is in the " + appDataLabel() + ".";
+        renderNotices(storePaths.notices || []);
+      }
+
+      // Anything that went wrong opening the store — a file recovered from
+      // backup, an unreachable folder, another instance holding the lock.
+      // Non-modal on purpose: 2DO always stays usable, it just has to say so.
+      function renderNotices(list) {
+        const wrap = byId("notices");
+        wrap.innerHTML = "";
+        wrap.classList.toggle("show", list.length > 0);
+        list.forEach((n) => {
+          const row = el("div", "notice" + (n.level === "error" ? " error" : ""));
+          row.append(el("span", "ic", n.level === "error" ? "⚠" : "◆"));
+          const txt = el("div", "txt");
+          txt.append(el("div", "ttl", n.title), el("div", "det", n.detail));
+          row.append(txt);
+          const x = el("button", "x", "✕");
+          x.type = "button";
+          x.title = "Dismiss";
+          x.addEventListener("click", async () => {
+            row.remove();
+            if (!wrap.querySelector(".notice")) {
+              wrap.classList.remove("show");
+              try { await invoke("dismiss_notices"); } catch (e) { /* cosmetic */ }
+            }
+          });
+          row.append(x);
+          wrap.append(row);
+        });
+      }
+
+      // ---- Welcome ----------------------------------------------------------
+      // Shown once, on a machine that has never run 2DO — config.json carries
+      // no "welcomed" flag until this has been through. Reopenable from
+      // Help → Welcome to 2DO, because a first-run panel you cannot get back
+      // to is a panel nobody reads properly the first time.
+
+      function openWelcome() {
+        if (!prefs) { flash("⚠ settings aren't loaded yet", true); return; }
+        const open = veil.classList.contains("show") ? modal.querySelector(".m-body") : null;
+        const scroll = open ? open.scrollTop : 0;
+        const body = el("div", "prefs");
+
+        const intro = el("div", "wel-intro");
+        intro.append(el("p", null,
+          "A task tracker built on a folder of plain JSON you can read, diff and back up. "
+          + "Nothing is hidden in a database, and nothing is ever deleted."));
+        body.append(intro);
+
+        // ---- Where the tasks go ----
+        const st = el("div");
+        st.append(el("div", "pf-path", storeDirLabel()));
+        st.append(el("div", "pf-note",
+          "Your tasks start in the " + appDataLabel() + ". That is a poor home for "
+          + "anything your backups follow project folders to find — point it wherever "
+          + "yours already cover, and everything moves with it."));
+        const stActs = el("div", "pf-acts");
+        const chg = el("button", "mbtn sm", "Change…");
+        chg.type = "button";
+        chg.addEventListener("click", () => { closeModal(); chooseStore(); });
+        const rev = el("button", "mbtn sm", revealLabel());
+        rev.type = "button";
+        rev.addEventListener("click", () => { if (storePaths) invoke("reveal_in_finder", { path: storePaths.dir }); });
+        stActs.append(chg, rev);
+        st.append(stActs);
+        body.append(prefSection("Where your tasks live", st));
+
+        // ---- Look ----
+        const ap = el("div", "pf-grid");
+        const themeSel = select((prefs.themes || []).map((t) => [t.id, t.name]), prefs.theme);
+        themeSel.addEventListener("change", () => savePrefs({ theme: themeSel.value }).then(openWelcome));
+        prefRow(ap, "Theme", null, themeSel);
+        prefRow(ap, "Mode", null, segment(
+          [["dark", "Dark"], ["light", "Light"]], prefs.mode,
+          (v) => savePrefs({ mode: v }).then(openWelcome)));
+
+        const zoom = nearestZoom(prefs.zoom ?? 1.0);
+        const zseg = el("div", "seg");
+        const zless = el("button", null, "−"); zless.type = "button";
+        const zval = el("span", "val", Math.round(zoom * 100) + "%");
+        const zmore = el("button", null, "+"); zmore.type = "button";
+        zless.addEventListener("click", async () => { await stepZoom(-1); openWelcome(); });
+        zmore.addEventListener("click", async () => { await stepZoom(1); openWelcome(); });
+        zseg.append(zless, zval, zmore);
+        prefRow(ap, "Text size", "⌘+ / ⌘− / ⌘0", zseg);
+        body.append(prefSection("How it looks", ap));
+
+        // ---- Orientation ----
+        const how = el("div", "wel-list");
+        [
+          ["Projects hold boards", "A board is one subject, not one big list. Switch projects from the ◈ at the top of the rail; each keeps its own progress and can be handed to someone else on its own."],
+          ["Fold anything", "A chevron folds a task to its title. Headlines (⌘⇧H) does the whole board at once, for when you just want to scan it."],
+          ["Nothing is deleted", "Archiving hides something and keeps it, ticks and notes intact. The Archived button in the rail brings it all back."],
+          ["Edit it by hand", "Quit 2DO, edit the JSON, run Validate. The store is yours — the app is just a good way to look at it."],
+        ].forEach(([t, d]) => {
+          const row = el("div", "wel-item");
+          row.append(el("div", "wel-t", t), el("div", "wel-d", d));
+          how.append(row);
+        });
+        body.append(prefSection("The shape of it", how));
+
+        const finish = async () => { closeModal(); await savePrefs({ welcomed: true }); };
+        openModal({
+          title: "Welcome to 2DO",
+          sub: "v" + (prefs.version || ""),
+          body, wide: true,
+          actions: ["spacer", { label: "Get started", cls: "go", fn: finish }],
+        });
+        // Escaping out counts as having seen it — otherwise it returns on every
+        // launch until the button is pressed, which is nagging, not onboarding.
+        onEscape = finish;
+        const scroller = modal.querySelector(".m-body");
+        if (scroller) scroller.scrollTop = scroll;
+      }
+
+      // ---- Preferences ------------------------------------------------------
+      // One panel, three sections: Appearance, Themes, Store. The store
+      // controls used to be links in the footer strip; they live here now,
+      // which is what the footer's "Preferences…" link points at.
+
+      function prefSection(title, node) {
+        const sec = el("div", "pf-sec");
+        sec.append(el("h4", null, title), node);
+        return sec;
+      }
+      function prefRow(grid, label, sub, node) {
+        const lab = el("div", "lab", label);
+        if (sub) lab.append(el("span", "sub", sub));
+        grid.append(lab, node);
+      }
+      // A segmented control: [[value, label], …] → button row.
+      function segment(options, value, onPick) {
+        const seg = el("div", "seg");
+        options.forEach(([v, label]) => {
+          const b = el("button", v === value ? "on" : null, label);
+          b.type = "button";
+          b.addEventListener("click", () => onPick(v));
+          seg.append(b);
+        });
+        return seg;
+      }
+
+      function openPrefs(focus) {
+        if (!prefs) { flash("⚠ settings aren't loaded yet", true); return; }
+        // Changing a setting re-renders the whole panel from the settled
+        // state, so hold the scroll position across the rebuild.
+        const open = veil.classList.contains("show") ? modal.querySelector(".m-body") : null;
+        const scroll = open ? open.scrollTop : 0;
+        const body = el("div", "prefs");
+
+        // ---- Appearance ----
+        const app = el("div", "pf-grid");
+        const themeSel = select((prefs.themes || []).map((t) => [t.id, t.name]), prefs.theme);
+        themeSel.addEventListener("change", () => savePrefs({ theme: themeSel.value }).then(() => openPrefs("appearance")));
+        prefRow(app, "Theme", null, themeSel);
+        prefRow(app, "Mode", null, segment(
+          [["dark", "Dark"], ["light", "Light"]], prefs.mode,
+          (v) => savePrefs({ mode: v }).then(() => openPrefs("appearance"))));
+
+        // Text size. This is webview zoom, so it scales spacing and icons with
+        // the type rather than leaving a bigger font in the same small boxes.
+        const zoom = nearestZoom(prefs.zoom ?? 1.0);
+        const zseg = el("div", "seg");
+        const zless = el("button", null, "−"); zless.type = "button";
+        const zval = el("span", "val", Math.round(zoom * 100) + "%");
+        const zmore = el("button", null, "+"); zmore.type = "button";
+        const zreset = el("button", zoom === 1 ? "on" : null, "Reset"); zreset.type = "button";
+        zless.addEventListener("click", async () => { await stepZoom(-1); openPrefs("appearance"); });
+        zmore.addEventListener("click", async () => { await stepZoom(1); openPrefs("appearance"); });
+        zreset.addEventListener("click", () => savePrefs({ zoom: 1 }).then(() => openPrefs("appearance")));
+        zseg.append(zless, zval, zmore, zreset);
+        prefRow(app, "Text size", "⌘+ / ⌘− / ⌘0", zseg);
+
+        // Fonts. Each starts on the theme's own choice; picking a family here
+        // overrides it for every theme until set back.
+        const fontRow = (label, sub, key, options, current) => {
+          const sel = select(options, current || "");
+          sel.addEventListener("change", () => savePrefs({ [key]: sel.value }).then(() => openPrefs("appearance")));
+          prefRow(app, label, sub, sel);
+        };
+        fontRow("Heading font", "logo, titles", "fontDisplay", UI_FONTS, prefs.font_display);
+        fontRow("Interface font", "everything else", "fontUi", UI_FONTS, prefs.font_ui);
+        fontRow("Mono font", "ids, numbers, paths", "fontMono", MONO_FONTS, prefs.font_mono);
+        body.append(prefSection("Appearance", app));
+
+        // ---- Themes ----
+        const th = el("div");
+        const list = el("div", "th-list");
+        (prefs.themes || []).forEach((t) => {
+          const card = el("button", "th" + (t.id === prefs.theme ? " on" : ""));
+          card.type = "button";
+          // Three swatches straight from the theme's own tokens — the panel,
+          // the accent and the ink of whichever mode is showing.
+          const tok = resolveTokens((prefs.mode === "light" ? t.light : t.dark) || {}, prefs.mode);
+          const sw = el("div", "th-sw");
+          ["panel-2", "accent", "ink"].forEach((k) => {
+            const i = el("i");
+            if (tok[k]) i.style.background = tok[k];
+            sw.append(i);
+          });
+          const txt = el("div", "th-txt");
+          const name = el("div", "th-name");
+          name.append(el("span", null, t.name));
+          if (t.author) name.append(el("span", "by", t.author));
+          if (t.built_in) name.append(el("span", "by", "built-in"));
+          const hasD = Object.keys(t.dark || {}).length, hasL = Object.keys(t.light || {}).length;
+          if (hasD && !hasL) name.append(el("span", "tag", "dark only"));
+          if (hasL && !hasD) name.append(el("span", "tag", "light only"));
+          txt.append(name);
+          if (t.description) txt.append(el("div", "th-desc", t.description));
+          txt.append(el("div", "th-file", t.file || "built into 2DO"));
+          card.append(sw, txt);
+          if (t.id === prefs.theme) card.append(el("span", "th-tick", "✓"));
+          card.addEventListener("click", () => savePrefs({ theme: t.id }).then(() => openPrefs("themes")));
+          list.append(card);
+        });
+        th.append(list);
+
+        (prefs.problems || []).forEach((why) =>
+          th.append(el("div", "pf-note", "⚠ " + why)));
+
+        th.append(el("div", "pf-note",
+          "A theme is one JSON file. Import a base16 scheme, a VS Code colour theme or a 2DO / Fathom "
+          + "theme file; make one with New Theme…; or copy a file and change the colours. Whatever a "
+          + "theme leaves out is worked out or falls back to the built-in palette."));
+        const thActs = el("div", "pf-acts");
+        const thBtn = (label, fn) => {
+          const b = el("button", "mbtn sm", label);
+          b.type = "button"; b.addEventListener("click", fn); thActs.append(b);
+        };
+        thBtn(revealLabel(), () => invoke("reveal_in_finder", { path: prefs.themes_dir }));
+        thBtn("Reload themes", async () => {
+          await loadPrefs();
+          openPrefs("themes");
+          flash("Themes reloaded");
+        });
+        thBtn("Import Theme…", () => openImportTheme());
+        thBtn("New Theme…", () => themeMaker(null));
+        const cur = themeById(prefs.theme);
+        if (cur && (isPalette(cur.dark) || isPalette(cur.light)))
+          thBtn(cur.built_in ? "Edit a Copy…" : "Edit…", () => themeMaker(cur.id));
+        thBtn("Duplicate…", () => duplicateThemePrompt());
+        thBtn("Export…", () => runExport("export_theme", "Theme file", { id: prefs.theme }));
+        th.append(thActs);
+        body.append(prefSection("Themes", th));
+
+        // ---- Store ----
+        const st = el("div");
+        st.append(el("div", "pf-path", storeDirLabel()));
+        st.append(el("div", "pf-note", storePaths && storePaths.custom
+          ? "A folder you chose. Settings — including this pointer — stay in " + prefs.config
+          : "The " + appDataLabel() + ". Point it at a folder your backups actually cover."));
+        const stActs = el("div", "pf-acts");
+        const stBtn = (label, fn) => {
+          const b = el("button", "mbtn sm", label);
+          b.type = "button"; b.addEventListener("click", fn); stActs.append(b);
+        };
+        stBtn(revealLabel(), () => { if (storePaths) invoke("reveal_in_finder", { path: storePaths.tasks }); });
+        stBtn("Change…", () => { closeModal(); chooseStore(); });
+        if (storePaths && storePaths.custom) stBtn("Use default", () => { closeModal(); resetStore(); });
+        stBtn("Validate…", () => { closeModal(); runValidate(); });
+        st.append(stActs);
+        body.append(prefSection("Store", st));
+
+        openModal({
+          title: "Preferences",
+          sub: prefs.config,
+          body, wide: true,
+          actions: ["spacer", { label: "Done", cls: "go", fn: closeModal }],
+        });
+        const scroller = modal.querySelector(".m-body");
+        if (scroller) scroller.scrollTop = scroll;
+        if (focus === "themes" && !scroll) {
+          const on = body.querySelector(".th.on");
+          if (on) on.scrollIntoView({ block: "nearest" });
+        }
+      }
+
+      const storeDirLabel = () => (storePaths ? storePaths.dir : "—");
+
+      // ---- Import Theme… -------------------------------------------------------
+      const stripJsonc = (s) => s.replace(/\/\*[\s\S]*?\*\//g, "").replace(/(^|[^:"'\\])\/\/.*$/gm, "$1").replace(/,\s*([}\]])/g, "$1");
+      const tidy = (pal) => { Object.keys(pal).forEach((k) => (pal[k] == null) && delete pal[k]); return pal; };
+
+      /** base16 palette (base00…base0F) → a palette for its own mode. */
+      function fromBase16(b, name) {
+        const lower = {}; Object.keys(b).forEach((k) => { lower[k.toLowerCase()] = b[k]; });
+        const g = (k) => { const v = parseHex(lower[k]); return v ? toHex(v) : null; };
+        const bg = parseHex(g("base00")); if (!bg) throw new Error("No base00 colour found.");
+        const mode = isDark(bg) ? "dark" : "light";
+        return { name: name || "base16 theme", kind: "base16 scheme",
+          [mode]: tidy({ background: g("base00"), window: toHex(mix(bg, BLACK, mode === "dark" ? 0.22 : 0.035)), hover: g("base01"),
+            text: g("base05"), text2: g("base04"), accent: g("base0D"), success: g("base0B"), warning: g("base0A"),
+            danger: g("base08"), folder: g("base0C") }) };
+      }
+
+      /** VS Code colour theme → a palette. */
+      function fromVSCode(j) {
+        const c = j.colors || {};
+        const pick = (...ks) => { for (const k of ks) if (c[k] && parseHex(c[k])) return toHex(parseHex(c[k])); return null; };
+        const background = pick("editor.background", "sideBar.background");
+        if (!background) throw new Error("This VS Code theme has no editor colours (only syntax colours), so there's nothing to take.");
+        const type = /^(light|hcLight)$/.test(j.type) ? "light" : /^(dark|hc|hcDark)$/.test(j.type) ? "dark" : isDark(parseHex(background)) ? "dark" : "light";
+        return { name: j.name || "VS Code theme", kind: "VS Code colour theme", [type]: tidy({
+          background, window: pick("sideBar.background", "activityBar.background", "editorGroupHeader.tabsBackground"),
+          hover: pick("list.hoverBackground", "editor.lineHighlightBackground"),
+          text: pick("editor.foreground", "foreground", "sideBar.foreground") || (type === "dark" ? "#d4d4d4" : "#333333"),
+          text2: pick("descriptionForeground", "sideBarSectionHeader.foreground"),
+          accent: ["button.background", "activityBarBadge.background", "textLink.foreground", "focusBorder", "progressBar.background"]
+            .map((k) => pick(k)).find((v) => v && contrast(parseHex(v), parseHex(background)) >= 2.5) || null,
+          success: pick("terminal.ansiGreen", "gitDecoration.addedResourceForeground"),
+          warning: pick("terminal.ansiYellow", "editorWarning.foreground"),
+          danger: pick("terminal.ansiRed", "errorForeground", "editorError.foreground"),
+          folder: pick("terminal.ansiBlue", "symbolIcon.folderForeground"),
+        }) };
+      }
+
+      /** Any supported theme text → { name, kind, author?, description?, fonts?, light?, dark? }. */
+      function parseThemeText(text, fileName = "") {
+        const src = String(text || "").trim();
+        if (!src) throw new Error("The theme is empty.");
+        const baseName = fileName.replace(/^.*[\/\\]/, "").replace(/\.(2do-theme\.)?(json|ya?ml|jsonc)$/i, "");
+        let j = null;
+        try { j = JSON.parse(stripJsonc(src)); } catch { j = null; }
+        if (!j) {
+          const b = {};
+          src.split(/\r?\n/).forEach((l) => {
+            const m = /^\s*["']?([A-Za-z0-9_-]+)["']?\s*:\s*(.*)$/.exec(l); if (!m) return;
+            const k = m[1].toLowerCase(); let v = m[2].trim();
+            const q = /^(["'])(.*?)\1/.exec(v); v = q ? q[2] : v.replace(/\s+#.*$/, "").trim();
+            if (/^base0[0-9a-f]$/.test(k) || k === "scheme" || k === "name") b[k] = v;
+          });
+          if (b.base00) return fromBase16(b, b.scheme || b.name || baseName);
+          throw new Error("That isn't a theme 2DO can read (2DO / Fathom JSON, base16 YAML / JSON, or a VS Code colour theme).");
+        }
+        if (j.palette && (j.palette.base00 || j.palette.base0D)) return fromBase16(j.palette, j.name || baseName);
+        if (j.base00) return fromBase16(j, j.scheme || j.name || baseName);
+        if (j.colors && typeof j.colors === "object" && (j.colors["editor.background"] || j.colors["sideBar.background"] || j.tokenColors)) return fromVSCode(j);
+        if ((j.light && typeof j.light === "object") || (j.dark && typeof j.dark === "object")) {
+          // A 2DO theme file (tokens, palette or both) or a Fathom one — the
+          // same shape. Only string values travel; Fathom's extras don't.
+          const keep = (m) => m && typeof m === "object"
+            ? Object.fromEntries(Object.entries(m).filter(([, v]) => typeof v === "string")) : null;
+          const out = { name: j.name || baseName || "Imported theme", kind: "theme file" };
+          ["light", "dark"].forEach((m) => { const v = keep(j[m]); if (v && Object.keys(v).length) out[m] = v; });
+          if (j.author) out.author = String(j.author);
+          if (j.description) out.description = String(j.description);
+          if (j.fonts && typeof j.fonts === "object") out.fonts = j.fonts;
+          if (!out.light && !out.dark) throw new Error("That theme file has no colours for light or dark.");
+          return out;
+        }
+        if (j.background && j.text) { const m = isDark(parseHex(j.background) || WHITE) ? "dark" : "light"; return { name: j.name || baseName || "Imported theme", kind: "palette", [m]: j }; }
+        throw new Error("That isn't a theme 2DO can read (2DO / Fathom JSON, base16 YAML / JSON, or a VS Code colour theme).");
+      }
+
+      async function keepTheme(th, replace) {
+        const theme = { id: "", name: th.name, author: th.author || "", description: th.description || "",
+          fonts: th.fonts || {}, dark: th.dark || {}, light: th.light || {} };
+        const made = await call("save_theme", { theme, replace: replace || null });
+        await loadPrefs();
+        await savePrefs({ theme: made.id });
+        return made;
+      }
+
+      function openImportTheme() {
+        const body = el("div");
+        const picked = el("div", "pf-note", "No file chosen.");
+        let fileText = null, fileName = "";
+        const choose = el("button", "mbtn sm", "Choose File…"); choose.type = "button";
+        choose.addEventListener("click", async () => {
+          try {
+            const path = await dialog.open({ multiple: false, directory: false,
+              filters: [{ name: "Theme", extensions: ["json", "jsonc", "yaml", "yml"] }] });
+            if (!path) return;
+            fileText = await invoke("read_theme_file", { path });
+            fileName = String(path);
+            picked.textContent = fileName;
+            paste.value = "";
+          } catch (e) { flash("⚠ " + e, true); }
+        });
+        const paste = textarea("", 7); paste.className = "imp-src";
+        paste.placeholder = "…or paste a theme here";
+        paste.addEventListener("input", () => { if (paste.value.trim()) { fileText = null; picked.textContent = "Using the pasted text."; } });
+        const row = el("div", "pf-acts"); row.append(choose);
+        body.append(el("p", "m-msg",
+          "Takes a base16 scheme (YAML or JSON), a VS Code colour theme (the .json in an extension's themes/ folder), "
+          + "or a 2DO / Fathom theme file — such as the Plvs Ultra theme."), row, picked, field("Theme text", paste));
+        openModal({
+          title: "Import Theme", body, wide: true,
+          actions: ["spacer", { label: "Cancel", fn: closeModal }, { label: "Import", cls: "go", fn: async () => {
+            let th;
+            try { th = parseThemeText(fileText ?? paste.value, fileName); }
+            catch (e) { flash("⚠ " + e.message, true); return; }
+            try {
+              const made = await keepTheme(th);
+              closeModal(); openPrefs("themes");
+              const modes = [th.dark && "dark", th.light && "light"].filter(Boolean).join(" + ");
+              flash(`Imported ${made.name} — ${th.kind}, ${modes}`);
+            } catch (e) { /* call() has flashed it */ }
+          } }],
+        });
+      }
+
+      // ---- Theme maker (New Theme… / Edit…) -----------------------------------
+      // The whole window is the preview: each change is laid onto the page as
+      // it is made, in the mode of the tab being edited. Cancel, Esc or a
+      // click outside puts back how things were.
+      const CHECKS = {
+        text: ["on background and hover", ["background", "hover"]],
+        text2: ["on background and window", ["background", "window"]],
+        text3: ["on background", ["background"]],
+        folder: ["on background", ["background"]],
+        success: ["on background", ["background"]],
+        warning: ["on background", ["background"]],
+        danger: ["on background", ["background"]],
+      };
+      const rate = (r) => (r >= 4.5 ? ["good", "AA"] : r >= 3 ? ["ok", "Large"] : ["bad", "Low"]);
+
+      /** The palette of what is on screen now, for a mode — the starting point for New Theme. */
+      function paletteOfScreen(mode) {
+        const root = document.documentElement, was = root.getAttribute("data-theme");
+        root.setAttribute("data-theme", mode);
+        const cs = getComputedStyle(root);
+        const hex = (k) => { const v = parseHex(cs.getPropertyValue("--" + k).trim()); return v ? toHex(v) : null; };
+        const p = tidy({ background: hex("panel-1"), window: hex("panel-2"), text: hex("ink"), text2: hex("ink-2"), text3: hex("ink-3"),
+          accent: hex("accent"), success: hex("ok"), warning: hex("amber"), danger: hex("warn"), folder: hex("info") });
+        root.setAttribute("data-theme", was);
+        return p;
+      }
+
+      function themeMaker(id) {
+        const src = id ? themeById(id) : null;
+        const mine = src && !src.built_in;
+        const pal = { dark: null, light: null };
+        const clone = (o) => (o ? JSON.parse(JSON.stringify(o)) : null);
+        // The maker edits palettes only. A theme that also pins individual
+        // tokens (Plvs Ultra does, to stay exact in 2DO) loses those when
+        // saved from here, so say so rather than let edits appear to do nothing.
+        const onlyPalette = (m) => Object.fromEntries(Object.entries(m).filter(([k]) => PALETTE_KEYS.has(k)));
+        let pinned = 0;
+        if (src) ["dark", "light"].forEach((m) => {
+          if (!isPalette(src[m])) return;
+          pal[m] = onlyPalette(src[m]);
+          pinned += Object.keys(src[m]).length - Object.keys(pal[m]).length;
+        });
+        else pal[prefs.mode] = paletteOfScreen(prefs.mode);
+        let mode = pal[prefs.mode] ? prefs.mode : pal.dark ? "dark" : "light";
+
+        const body = el("div");
+        const nameIn = input(src ? (mine ? src.name : `${src.name} (my copy)`) : "My Theme");
+        const head = el("div", "tm-head fld"); head.append(nameIn);
+        const tabs = el("div", "seg");
+        const pane = el("div");
+        const status = el("div", "pf-note tm-status");
+        body.append(head, tabs, pane, status);
+        if (pinned) body.insertBefore(el("div", "pf-note",
+          `${src.name} also sets ${pinned} individual 2DO colours beyond its palette. Saving here replaces them with colours worked out from the palette below.`), tabs);
+
+        let rows = [];
+        const preview = () => {
+          const css = [];
+          const decl = (t) => Object.entries(t).map(([k, v]) => `--${k}: ${v}`).join("; ");
+          if (isPalette(pal.dark)) css.push(`:root { ${decl(paletteTokens(pal.dark, "dark"))} }`);
+          if (isPalette(pal.light)) css.push(`:root[data-theme="light"] { ${decl(paletteTokens(pal.light, "light"))} }`);
+          byId("themevars").textContent = css.join("\n");
+          document.documentElement.setAttribute("data-theme", mode);
+        };
+        const shownColour = (key) => {
+          const t = paletteTokens(pal[mode], mode); if (!t) return null;
+          const map = { background: "panel-1", window: "panel-2", text: "ink", text2: "ink-2", text3: "ink-3", accent: "accent",
+            folder: "info", success: "ok", warning: "amber", danger: "warn" };
+          if (pal[mode][key] && parseHex(pal[mode][key])) return toHex(parseHex(pal[mode][key]));
+          if (map[key]) return t[map[key]];
+          if (key === "hover") return toHex(mix(parseHex(pal[mode].background), parseHex(t.accent), 0.08));
+          return toHex(mix(parseHex(pal[mode].background), parseHex(pal[mode].text), mode === "dark" ? 0.09 : 0.16));
+        };
+        const refresh = () => {
+          preview();
+          const p = pal[mode]; if (!p) { status.textContent = ""; return; }
+          rows.forEach((r) => {
+            const own = p[r.key] && parseHex(p[r.key]) ? toHex(parseHex(p[r.key])) : null;
+            r.swatch.value = shownColour(r.key) || "#808080";
+            if (document.activeElement !== r.hex) r.hex.value = own || "";
+            r.hex.placeholder = PALETTE_REQUIRED.has(r.key) ? "" : "Auto " + (shownColour(r.key) || "");
+            if (r.auto) r.auto.style.visibility = own ? "visible" : "hidden";
+            const c = CHECKS[r.key];
+            const fg = parseHex(shownColour(r.key));
+            let ratio = null, what = "";
+            if (r.key === "accent" && fg) { ratio = contrast(fg, parseHex(onColour(fg))); what = "text on the accent"; }
+            else if (c && fg) { ratio = Math.min(...c[1].map((k) => contrast(fg, parseHex(shownColour(k)) || fg))); what = c[0]; }
+            if (ratio != null) {
+              const [cls, label] = rate(ratio);
+              r.badge.className = "tm-badge " + cls; r.badge.textContent = `${label} ${ratio.toFixed(1)}`;
+              r.badge.title = `${ratio.toFixed(2)}:1 contrast, ${what}. 4.5 reads as body text; 3 for large text.`;
+            } else { r.badge.className = ""; r.badge.textContent = ""; }
+          });
+          const low = ["text", "text2", "text3"].filter((k) => {
+            const fg = parseHex(shownColour(k));
+            return fg && Math.min(...CHECKS[k][1].map((b) => contrast(fg, parseHex(shownColour(b)) || fg))) < 4.5;
+          });
+          status.textContent = low.length ? `Hard to read: ${low.join(", ")} (under 4.5:1). Fine for a look you like — check it in a dim room.` : "";
+        };
+        const set = (key, v) => { const p = pal[mode]; if (!p) return; if (v) p[key] = v; else delete p[key]; refresh(); };
+
+        const draw = () => {
+          tabs.innerHTML = "";
+          [["dark", "Dark"], ["light", "Light"]].forEach(([m, label]) => {
+            const b = el("button", m === mode ? "on" : null, label + (pal[m] ? "" : " (none)")); b.type = "button";
+            b.addEventListener("click", () => { mode = m; draw(); });
+            tabs.append(b);
+          });
+          pane.innerHTML = ""; rows = [];
+          const p = pal[mode];
+          // Start from: this mode's colours from any theme with a version for it.
+          const opts = [["-", p ? "Start again from…" : "Start from…"], ["@screen", "What's on screen now"]];
+          (prefs.themes || []).forEach((t) => { if (Object.keys(t[mode] || {}).length) opts.push([t.id, t.name]); });
+          const start = select(opts, "-"); start.options[0].disabled = true;
+          start.addEventListener("change", () => {
+            const t = themeById(start.value);
+            if (start.value === "@screen") pal[mode] = paletteOfScreen(mode);
+            else if (t && isPalette(t[mode])) pal[mode] = clone(t[mode]);
+            else if (t) { // a token theme: read its colours off a preview of it
+              byId("themevars").textContent = themeCss({ ...prefs, theme: t.id, font_display: "", font_ui: "", font_mono: "" });
+              pal[mode] = paletteOfScreen(mode);
+            }
+            draw();
+          });
+          const bar = el("div", "tm-bar fld"); bar.append(start);
+          if (p && pal[mode === "dark" ? "light" : "dark"]) {
+            const drop = el("button", "tm-auto", `Remove the ${mode} version`); drop.type = "button";
+            drop.addEventListener("click", () => { pal[mode] = null; draw(); });
+            bar.append(drop);
+          }
+          pane.append(bar);
+          if (!p) {
+            pane.append(el("div", "pf-note", `This theme has no ${mode} version, so 2DO's own ${mode} colours are used. Pick a starting point above to add one.`));
+            refresh(); return;
+          }
+          const grid = el("div", "tm-rows fld");
+          PALETTE.forEach(([key, label, hint]) => {
+            const lab = el("div", "lab", label); lab.append(el("span", "sub", hint));
+            const swatch = document.createElement("input"); swatch.type = "color";
+            swatch.addEventListener("input", () => set(key, swatch.value));
+            const hex = input(""); hex.spellcheck = false;
+            hex.addEventListener("input", () => {
+              const v = hex.value.trim();
+              if (!v) { if (!PALETTE_REQUIRED.has(key)) set(key, ""); return; }
+              const h = parseHex(v);
+              hex.classList.toggle("bad", !h);
+              if (h) set(key, toHex(h));
+            });
+            const badge = el("span");
+            let auto = null;
+            if (!PALETTE_REQUIRED.has(key)) {
+              auto = el("button", "tm-auto", "Auto"); auto.type = "button";
+              auto.title = "Let 2DO work this colour out";
+              auto.addEventListener("click", () => { hex.value = ""; set(key, ""); });
+            }
+            grid.append(lab, swatch, hex, badge, auto || el("span"));
+            rows.push({ key, swatch, hex, badge, auto });
+          });
+          pane.append(grid);
+          refresh();
+        };
+        draw();
+
+        const save = async (andExport) => {
+          const name = nameIn.value.trim();
+          if (!name) { flash("⚠ a theme needs a name", true); return; }
+          if (!pal.dark && !pal.light) { flash("⚠ give the theme a light or dark version", true); return; }
+          const th = { name, author: mine ? src.author : "", description: mine ? src.description : (src ? `Made from ${src.name}.` : ""),
+            fonts: src ? src.fonts : {}, dark: pal.dark || {}, light: pal.light || {} };
+          try {
+            modalCleanup = null;
+            const made = await keepTheme(th, mine ? src.id : null);
+            closeModal();
+            if (andExport) await runExport("export_theme", "Theme file", { id: made.id });
+            else { openPrefs("themes"); flash("Saved " + made.name); }
+          } catch (e) { /* flashed by call() */ }
+        };
+        openModal({
+          title: mine ? "Edit Theme" : "New Theme", sub: mine ? src.file : "the window is the preview", body, wide: true,
+          actions: [{ label: "Save & Export…", fn: () => save(true) }, "spacer",
+            { label: "Cancel", fn: closeModal }, { label: "Save", cls: "go", fn: () => save(false) }],
+        });
+        // Put the real theme back however the maker is closed without saving.
+        // Back to Preferences too, which is where the maker was opened from.
+        modalCleanup = () => { applyPrefs(prefs); setTimeout(() => openPrefs("themes")); };
+      }
+
+      function duplicateThemePrompt() {
+        const from = prefs.theme;
+        const body = el("div");
+        const name = input("");
+        body.append(field("New theme name", name,
+          "Written to " + prefs.themes_dir + " as a copy of " + (themeById(from)?.name || from)
+          + ". Edit the file's colours by hand — or ask Claude to."));
+        openModal({
+          title: "Duplicate theme", body,
+          actions: ["spacer", { label: "Cancel", fn: closeModal },
+            { label: "Create", cls: "go", fn: async () => {
+                try {
+                  const made = await invoke("duplicate_theme", { from, name: name.value });
+                  closeModal();
+                  await savePrefs({ theme: made.id });
+                  openPrefs("themes");
+                  flash("Created " + made.name);
+                } catch (e) { flash("⚠ " + e, true); }
+              } }],
+        });
+      }
+
+      function pathBox(p) {
+        const f = el("div", "fld mono");
+        const box = input(p, true);
+        box.readOnly = true;
+        f.append(box);
+        return f;
+      }
+
+      async function chooseStore() {
+        if (!dialog) { flash("⚠ the folder picker is unavailable", true); return; }
+        let picked;
+        try {
+          picked = await dialog.open({ directory: true, multiple: false, title: "Choose a folder for 2DO's store" });
+        } catch (e) { flash("⚠ " + e, true); return; }
+        if (typeof picked !== "string") return;
+
+        let peek;
+        try { peek = await invoke("peek_store", { path: picked }); }
+        catch (e) { flash("⚠ " + e, true); return; }
+
+        if (peek.current) { flash("The store is already there."); return; }
+        if (!peek.writable) {
+          const body = el("div");
+          body.append(pathBox(picked), el("p", "m-msg", "2DO can't write to that folder, so it can't keep your store there. Pick another."));
+          openModal({ title: "Folder not writable", body, actions: ["spacer", { label: "OK", cls: "go", fn: closeModal }] });
+          return;
+        }
+
+        // Say exactly what is about to happen. Moving a store is the one
+        // operation here that touches data in two places at once.
+        const body = el("div");
+        body.append(pathBox(picked));
+        body.append(el("p", "m-msg", peek.has_store
+          ? `This folder already holds a 2DO store${peek.tasks != null ? ` (${peek.tasks} tasks)` : ""}. `
+            + "2DO will use it exactly as it is — it will not be overwritten, and nothing is merged. "
+            + "Your current store stays where it is, untouched."
+          : "Your tasks, ticks and notes will be copied here and used from now on. "
+            + "The originals stay where they are — nothing is moved out or deleted, so you can always point 2DO back."));
+
+        openModal({
+          title: peek.has_store ? "Use the store in this folder?" : "Keep the store here?",
+          body,
+          actions: ["spacer", { label: "Cancel", fn: closeModal }, {
+            label: peek.has_store ? "Use this store" : "Copy here", cls: "go",
+            fn: async () => { closeModal(); await applyStore(picked); },
+          }],
+        });
+      }
+
+      function resetStore() {
+        const body = el("div");
+        body.append(el("p", "m-msg",
+          "2DO will go back to keeping its store in the " + appDataLabel() + ". "
+          + "The store in your chosen folder stays exactly where it is — it is not deleted, "
+          + "and pointing 2DO back at it later picks it up again."));
+        openModal({
+          title: "Back to the default folder?", body,
+          actions: ["spacer", { label: "Cancel", fn: closeModal },
+            { label: "Use default", cls: "go", fn: async () => { closeModal(); await applyStore(null); } }],
+        });
+      }
+
+      async function applyStore(path) {
+        let res;
+        try { res = await invoke("set_store_dir", { path }); }
+        catch (e) { flash("⚠ " + e, true); return; }
+
+        // The store may now hold different data, so re-read everything and
+        // re-derive the view from the state file that came with it.
+        await reload();
+        await refreshFooter();
+        state.filter = state.st.view.filter || "all";
+        state.boardId = state.st.view.board || (state.ws.boards[0] && state.ws.boards[0].id) || null;
+        syncFilterButtons();
+        renderBoard();
+
+        const body = el("div");
+        body.append(el("p", "m-msg", res.adopted
+          ? "2DO is now using the store already in this folder:"
+          : "Your store was copied here and is now live:"));
+        body.append(pathBox(res.dir));
+        body.append(el("p", "m-msg", "Left in place, untouched:"));
+        body.append(pathBox(res.left_behind));
+        openModal({
+          title: res.adopted ? "Store adopted" : "Store moved", body,
+          actions: ["spacer",
+            { label: "Reveal", fn: () => { invoke("reveal_in_finder", { path: res.dir }); closeModal(); } },
+            { label: "Done", cls: "go", fn: closeModal }],
+        });
+        flash(res.adopted ? "Now using the store in " + res.dir : "Store moved to " + res.dir);
+      }
+
+      byId("revealStore").addEventListener("click", () => {
+        if (storePaths) invoke("reveal_in_finder", { path: storePaths.tasks });
+      });
+      byId("prefsLink").addEventListener("click", () => openPrefs());
+      byId("prefsBtn").addEventListener("click", () => openPrefs());
+
+      // Integrity check, run against the files on disk rather than what's in
+      // memory — the question it answers is "is this store safe to load".
+      async function runValidate() {
+        let report;
+        try { report = await invoke("validate_store"); }
+        catch (e) { flash("⚠ " + e, true); return; }
+
+        const body = el("div");
+        const fails = report.checks.filter((c) => c.level === "fail").length;
+        const warns = report.checks.filter((c) => c.level === "warn").length;
+
+        const sum = el("div", "vsum " + (report.ok ? "ok" : "bad"));
+        sum.textContent = report.ok && !warns ? "Clean — safe to load."
+          : report.ok ? `Safe to load, with ${warns} warning${warns === 1 ? "" : "s"}.`
+          : `${fails} problem${fails === 1 ? "" : "s"} would stop this store loading cleanly.`;
+        body.append(sum);
+        body.append(pathBox(report.dir));
+
+        report.checks.forEach((c) => {
+          const row = el("div", "vrow");
+          row.append(el("span", "vtag " + c.level, c.level));
+          const t = el("div");
+          t.append(el("div", "vname", c.name));
+          if (c.detail) t.append(el("div", "vdet", c.detail));
+          row.append(t);
+          body.append(row);
+        });
+
+        openModal({
+          title: "Store check", wide: true, body,
+          actions: ["spacer",
+            { label: "Re-run", fn: () => { closeModal(); runValidate(); } },
+            { label: "Done", cls: "go", fn: closeModal }],
+        });
+      }
+
+      // ---- Load ----
+      async function reload() {
+        const list = await call("load_projects", {});
+        state.projects = list.projects;
+        state.projectId = list.current;
+        state.ws = await call("load_tasks", {});
+        state.st = await call("load_state", {});
+        if (!state.st.view.collapsed) state.st.view.collapsed = {};
+        // Each project remembers its own open board and filter.
+        state.filter = state.st.view.filter || "all";
+        state.boardId = state.st.view.board || (state.ws.boards[0] && state.ws.boards[0].id) || null;
+        syncFilterButtons();
+        renderSwitcher();
+        renderBoard();
+        if (state.view === "calendar") renderCalendar();
+      }
+
+      (async () => {
+        if (!invoke) {
+          byId("board").innerHTML = "";
+          const e = el("div", "empty-state");
+          e.append(el("span", "big", "⚠"), el("span", "msg", "Open 2DO through the app, not a browser."));
+          byId("board").append(e);
+          return;
+        }
+        try {
+          const list = await invoke("load_projects");
+          state.projects = list.projects;
+          state.projectId = list.current;
+          state.ws = await invoke("load_tasks");
+          state.st = await invoke("load_state");
+        } catch (err) {
+          byId("board").innerHTML = "";
+          const e = el("div", "empty-state");
+          e.append(el("span", "big", "⚠"), el("span", "msg", String(err)));
+          byId("board").append(e);
+          return;
+        }
+        if (!state.st.view.collapsed) state.st.view.collapsed = {};
+        state.filter = state.st.view.filter || "all";
+        state.boardId = state.st.view.board || (state.ws.boards[0] && state.ws.boards[0].id) || null;
+        syncFilterButtons();
+        renderSwitcher();
+        renderBoard();
+
+        refreshFooter();
+        maybeWelcome().then(initUpdates);
+        listenForMenu();
+      })();
+    </script>
+  </body>
+</html>

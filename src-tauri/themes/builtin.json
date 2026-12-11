@@ -1,0 +1,408 @@
+[
+  {
+    "id": "solarized",
+    "name": "Solarized",
+    "author": "Fathom",
+    "description": "Ethan Schoonover’s Solarized.",
+    "dark": {
+      "background": "#002b36",
+      "window": "#00212b",
+      "hover": "#073642",
+      "text": "#93a1a1",
+      "text2": "#839496",
+      "text3": "#748a8e",
+      "accent": "#268bd2",
+      "success": "#859900",
+      "warning": "#b58900",
+      "danger": "#dc322f",
+      "folder": "#268bd2"
+    },
+    "light": {
+      "background": "#fdf6e3",
+      "window": "#eee8d5",
+      "hover": "#f3ecd8",
+      "text": "#073642",
+      "text2": "#586e75",
+      "text3": "#5f747a",
+      "accent": "#1f6fa8",
+      "success": "#5f6e00",
+      "warning": "#8a6800",
+      "danger": "#b8221f",
+      "folder": "#268bd2"
+    }
+  },
+  {
+    "id": "nord",
+    "name": "Nord",
+    "author": "Fathom",
+    "description": "Arctic Ice Studio’s Nord.",
+    "dark": {
+      "background": "#2e3440",
+      "window": "#242933",
+      "hover": "#3b4252",
+      "text": "#eceff4",
+      "text2": "#d8dee9",
+      "text3": "#a3acbe",
+      "accent": "#88c0d0",
+      "success": "#a3be8c",
+      "warning": "#ebcb8b",
+      "danger": "#bf616a",
+      "folder": "#81a1c1"
+    },
+    "light": {
+      "background": "#eceff4",
+      "window": "#e5e9f0",
+      "hover": "#e2e7ef",
+      "text": "#2e3440",
+      "text2": "#3b4252",
+      "text3": "#4c566a",
+      "accent": "#5e81ac",
+      "success": "#4f6e3a",
+      "warning": "#8a6a1f",
+      "danger": "#a5464f",
+      "folder": "#5e81ac"
+    }
+  },
+  {
+    "id": "dracula",
+    "name": "Dracula",
+    "author": "Fathom",
+    "description": "Dracula — dark only.",
+    "dark": {
+      "background": "#282a36",
+      "window": "#21222c",
+      "hover": "#343746",
+      "text": "#f8f8f2",
+      "text2": "#c9cbd6",
+      "text3": "#a4a9c6",
+      "accent": "#bd93f9",
+      "success": "#50fa7b",
+      "warning": "#f1fa8c",
+      "danger": "#ff5555",
+      "folder": "#8be9fd"
+    }
+  },
+  {
+    "id": "catppuccin",
+    "name": "Catppuccin (Latte / Mocha)",
+    "author": "Fathom",
+    "description": "Catppuccin — Latte for light, Mocha for dark.",
+    "dark": {
+      "background": "#1e1e2e",
+      "window": "#181825",
+      "hover": "#313244",
+      "text": "#cdd6f4",
+      "text2": "#bac2de",
+      "text3": "#a6adc8",
+      "accent": "#cba6f7",
+      "success": "#a6e3a1",
+      "warning": "#f9e2af",
+      "danger": "#f38ba8",
+      "folder": "#89b4fa"
+    },
+    "light": {
+      "background": "#eff1f5",
+      "window": "#e6e9ef",
+      "hover": "#e6e9ef",
+      "text": "#4c4f69",
+      "text2": "#5c5f77",
+      "text3": "#6c6f85",
+      "accent": "#8839ef",
+      "success": "#40a02b",
+      "warning": "#df8e1d",
+      "danger": "#d20f39",
+      "folder": "#1e66f5"
+    }
+  },
+  {
+    "id": "graphite",
+    "name": "Graphite",
+    "author": "Fathom",
+    "description": "From Fathom.",
+    "dark": {
+      "background": "#1f2124",
+      "window": "#17181a",
+      "hover": "#2a2d31",
+      "text": "#e6e8eb",
+      "text2": "#b9bec5",
+      "text3": "#9399a2",
+      "accent": "#5b9cf5",
+      "success": "#6cc48a",
+      "warning": "#e3b45a",
+      "danger": "#f0716b",
+      "folder": "#6fa8f7"
+    },
+    "light": {
+      "background": "#f4f5f6",
+      "window": "#e9ebed",
+      "hover": "#e8eaed",
+      "text": "#1d1f22",
+      "text2": "#41464d",
+      "text3": "#5d636b",
+      "accent": "#2f6fd6",
+      "success": "#2e7d4a",
+      "warning": "#8a6410",
+      "danger": "#c0362f",
+      "folder": "#3d7ddb"
+    }
+  },
+  {
+    "id": "midnight-ink",
+    "name": "Midnight Ink",
+    "author": "Fathom",
+    "description": "From Fathom — dark only.",
+    "dark": {
+      "background": "#141a26",
+      "window": "#0e131c",
+      "hover": "#1e2636",
+      "text": "#dde4f0",
+      "text2": "#aab5c8",
+      "text3": "#8692a8",
+      "accent": "#4fc3e8",
+      "success": "#5fd3a0",
+      "warning": "#f2c35b",
+      "danger": "#ff7a85",
+      "folder": "#5aa9f0"
+    }
+  },
+  {
+    "id": "ember",
+    "name": "Ember",
+    "author": "Fathom",
+    "description": "From Fathom — dark only.",
+    "dark": {
+      "background": "#1f1a17",
+      "window": "#171310",
+      "hover": "#2b2420",
+      "text": "#efe4d8",
+      "text2": "#c9b9a8",
+      "text3": "#a5937f",
+      "accent": "#f0a04b",
+      "success": "#a9c46c",
+      "warning": "#f2c45a",
+      "danger": "#f07560",
+      "folder": "#e8a85c"
+    }
+  },
+  {
+    "id": "evergreen",
+    "name": "Evergreen",
+    "author": "Fathom",
+    "description": "From Fathom — dark only.",
+    "dark": {
+      "background": "#18201c",
+      "window": "#111814",
+      "hover": "#222c27",
+      "text": "#dfe9e2",
+      "text2": "#afc0b5",
+      "text3": "#8ba093",
+      "accent": "#5fd0a0",
+      "success": "#7fd48a",
+      "warning": "#e6c565",
+      "danger": "#f07a74",
+      "folder": "#6cc6a8"
+    }
+  },
+  {
+    "id": "phosphor",
+    "name": "Phosphor (green screen)",
+    "author": "Fathom",
+    "description": "From Fathom — dark only.",
+    "dark": {
+      "background": "#040b06",
+      "window": "#020503",
+      "hover": "#0b1a0f",
+      "separator": "#1f5a30",
+      "text": "#8dffa6",
+      "text2": "#4fdc78",
+      "text3": "#36b45d",
+      "accent": "#39ff6e",
+      "success": "#9dff7a",
+      "warning": "#d8ff5a",
+      "danger": "#ff6b57",
+      "folder": "#39ff6e"
+    },
+    "fonts": {
+      "mono": "ui-monospace, Menlo, monospace",
+      "ui": "ui-monospace, Menlo, monospace",
+      "display": "ui-monospace, Menlo, monospace"
+    }
+  },
+  {
+    "id": "amber",
+    "name": "Amber (amber screen)",
+    "author": "Fathom",
+    "description": "From Fathom — dark only.",
+    "dark": {
+      "background": "#0c0702",
+      "window": "#060301",
+      "hover": "#1c1206",
+      "separator": "#5a3a10",
+      "text": "#ffc670",
+      "text2": "#f0a53a",
+      "text3": "#c9862b",
+      "accent": "#ffb000",
+      "success": "#e6d36a",
+      "warning": "#ffe27a",
+      "danger": "#ff6a45",
+      "folder": "#ffb000"
+    },
+    "fonts": {
+      "mono": "ui-monospace, Menlo, monospace",
+      "ui": "ui-monospace, Menlo, monospace",
+      "display": "ui-monospace, Menlo, monospace"
+    }
+  },
+  {
+    "id": "aubergine",
+    "name": "Aubergine",
+    "author": "Fathom",
+    "description": "From Fathom — dark only.",
+    "dark": {
+      "background": "#211a26",
+      "window": "#19131d",
+      "hover": "#2c2333",
+      "text": "#ece3f1",
+      "text2": "#c4b6cf",
+      "text3": "#a090ad",
+      "accent": "#f07ab8",
+      "success": "#8fd49a",
+      "warning": "#f0c76a",
+      "danger": "#ff7b7b",
+      "folder": "#c39af2"
+    }
+  },
+  {
+    "id": "harbour",
+    "name": "Harbour",
+    "author": "Fathom",
+    "description": "From Fathom — dark only.",
+    "dark": {
+      "background": "#1c2529",
+      "window": "#151c1f",
+      "hover": "#263136",
+      "text": "#e0eaed",
+      "text2": "#adbec4",
+      "text3": "#8a9da4",
+      "accent": "#3fc1c0",
+      "success": "#7ccf8e",
+      "warning": "#e8c160",
+      "danger": "#f27b72",
+      "folder": "#58b8d6"
+    }
+  },
+  {
+    "id": "obsidian",
+    "name": "Obsidian (deep black)",
+    "author": "Fathom",
+    "description": "From Fathom — dark only.",
+    "dark": {
+      "background": "#0b0b0d",
+      "window": "#000000",
+      "hover": "#18181c",
+      "text": "#e8e8ec",
+      "text2": "#b4b4bd",
+      "text3": "#8c8c97",
+      "accent": "#a68cff",
+      "success": "#6fd68f",
+      "warning": "#f2c25c",
+      "danger": "#ff6b6b",
+      "folder": "#9d8cff"
+    }
+  },
+  {
+    "id": "dusk",
+    "name": "Dusk (mid, light text)",
+    "author": "Fathom",
+    "description": "From Fathom — dark only.",
+    "dark": {
+      "background": "#474d57",
+      "window": "#3c414a",
+      "hover": "#4f5560",
+      "text": "#f8f9fb",
+      "text2": "#dce0e6",
+      "text3": "#c9ced6",
+      "accent": "#8cc4ff",
+      "success": "#9fe0a8",
+      "warning": "#f5d27a",
+      "danger": "#ffaaa5",
+      "folder": "#9ccbff"
+    }
+  },
+  {
+    "id": "stone",
+    "name": "Stone (mid, warm, light text)",
+    "author": "Fathom",
+    "description": "From Fathom — dark only.",
+    "dark": {
+      "background": "#4f4a45",
+      "window": "#43403b",
+      "hover": "#57524c",
+      "text": "#f8f4ee",
+      "text2": "#e2dbd1",
+      "text3": "#d2c9bd",
+      "accent": "#f2b872",
+      "success": "#b5dd8f",
+      "warning": "#f6d77f",
+      "danger": "#ffab9c",
+      "folder": "#f0bf7d"
+    }
+  },
+  {
+    "id": "overcast",
+    "name": "Overcast (mid, dark text)",
+    "author": "Fathom",
+    "description": "From Fathom — light only.",
+    "light": {
+      "background": "#b8bec7",
+      "window": "#aab1bb",
+      "hover": "#aeb5bf",
+      "text": "#15181d",
+      "text2": "#2b3038",
+      "text3": "#3a4049",
+      "accent": "#1d4f9e",
+      "success": "#1f5e33",
+      "warning": "#5c4307",
+      "danger": "#8f1f1a",
+      "folder": "#234f94"
+    }
+  },
+  {
+    "id": "parchment-dim",
+    "name": "Parchment Dim (mid, warm, dark text)",
+    "author": "Fathom",
+    "description": "From Fathom — light only.",
+    "light": {
+      "background": "#d3cbbd",
+      "window": "#c7bead",
+      "hover": "#c9c0b1",
+      "text": "#221d16",
+      "text2": "#3e372d",
+      "text3": "#52493d",
+      "accent": "#8a3f12",
+      "success": "#3d5a18",
+      "warning": "#6b4c06",
+      "danger": "#9a2318",
+      "folder": "#7a4a1c"
+    }
+  },
+  {
+    "id": "sage-mist",
+    "name": "Sage Mist (soft light)",
+    "author": "Fathom",
+    "description": "From Fathom — light only.",
+    "light": {
+      "background": "#e3e8e2",
+      "window": "#d8ded6",
+      "hover": "#d9dfd7",
+      "text": "#1b211c",
+      "text2": "#38423a",
+      "text3": "#4c574e",
+      "accent": "#2f7a55",
+      "success": "#2f7a40",
+      "warning": "#7d5b0c",
+      "danger": "#ad3127",
+      "folder": "#3a7f6a"
+    }
+  }
+]

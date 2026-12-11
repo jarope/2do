@@ -1,0 +1,57 @@
+{
+  "$schema": "https://schema.tauri.app/config/2",
+  "productName": "2DO",
+  "version": "0.12.0",
+  "identifier": "uk.jrpc.twodo",
+  "build": {
+    "frontendDist": "../src"
+  },
+  "app": {
+    "withGlobalTauri": true,
+    "windows": [
+      {
+        "label": "main",
+        "title": "2DO",
+        "width": 1180,
+        "height": 860,
+        "minWidth": 900,
+        "minHeight": 600,
+        "backgroundColor": "#141610",
+        "dragDropEnabled": false
+      }
+    ],
+    "security": {
+      "csp": null
+    }
+  },
+  "bundle": {
+    "active": true,
+    "targets": [
+      "app",
+      "dmg"
+    ],
+    "icon": [
+      "icons/32x32.png",
+      "icons/128x128.png",
+      "icons/128x128@2x.png",
+      "icons/icon.icns"
+    ],
+    "category": "Productivity",
+    "copyright": "© 2026 Jason Peel. Free software under the GNU GPL v3 or later.",
+    "shortDescription": "Programme and task tracker",
+    "longDescription": "2DO — small, subject-contained boards of tasks on a real on-disk JSON store you can read, diff and back up by hand.",
+    "macOS": {
+      "minimumSystemVersion": "11.0"
+    },
+    "license": "GPL-3.0-or-later",
+    "licenseFile": "../LICENSE"
+  },
+  "plugins": {
+    "updater": {
+      "pubkey": "dW50cnVzdGVkIGNvbW1lbnQ6IG1pbmlzaWduIHB1YmxpYyBrZXk6IENBQjY3RkEyMjFFMzIwMDEKUldRQklPTWhvbisyeXFEd0tCMUFrWTZLeWlvc0FFdGlVNGNybnJKRFU1QUhJTWJmeHFVem1OZkIK",
+      "endpoints": [
+        "https://github.com/jarope/2do/releases/latest/download/latest.json"
+      ]
+    }
+  }
+}

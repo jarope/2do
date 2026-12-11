@@ -1,0 +1,36 @@
+{
+  "_note": [
+    "TEMPLATE — a project's progress file.",
+    "",
+    "One entry per task, keyed by that task's stable id. A task with no entry",
+    "here simply isn't done. This is the file worth backing up: the content is",
+    "reproducible, your ticks and notes are not.",
+    "",
+    "Keys starting with _ are ignored by the app and dropped when it rewrites.",
+    "",
+    "Entries whose id no longer matches a task are kept, not deleted — they",
+    "reattach if that id comes back. `2DO --validate` reports them as orphans."
+  ],
+
+  "_example_entries": {
+    "some-task-id": {
+      "done": true,
+      "notes": "Free text. Use \\n for line breaks.",
+      "updated": "2026-08-20T14:31:54Z"
+    },
+    "another-task-id": {
+      "done": false,
+      "notes": "A note on something not yet finished.",
+      "updated": "2026-08-20T14:31:54Z"
+    }
+  },
+
+  "schema": 1,
+  "updated": "",
+  "tasks": {},
+  "view": {
+    "board": "",
+    "collapsed": {},
+    "filter": "all"
+  }
+}
