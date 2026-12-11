@@ -3,7 +3,7 @@
 # release.sh --publish updates version + sha256 here and in the tap.
 cask "2do" do
   version "0.12.0"
-  sha256 "0000000000000000000000000000000000000000000000000000000000000000"
+  sha256 "0b3022b81cc6458fcf3f5158b12e35d87cdc566443bcef365b0f35de64018d53"
 
   url "https://github.com/jarope/2do/releases/download/v#{version}/2DO_#{version}_universal.dmg"
   name "2DO"
